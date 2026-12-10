@@ -138,9 +138,12 @@ def run_tool(name, args, snap=None):
     `snap` comes from our code (the committed snapshot by default), never from the model."""
     try:
         snap = snap if snap is not None else data.load_snapshot()
-        result = _run(name, dict(args or {}), snap)
+        result = clean(_run(name, dict(args or {}), snap))
         if result.get("status") != "error":
             add_context(result, snap)
+        table = key_table(name, result)
+        if table:
+            result["key_table"] = table
         return clean(result)
     except Exception as e:   # a bug or a broken snapshot: tell the model, don't crash the chat
         return error(f"The tool failed ({type(e).__name__}: {e}). Tell the analyst this analysis "
@@ -198,6 +201,109 @@ def add_context(result, snap):
 
 # The snapshot sources the tools read, by their key in snapshot_info.json
 SNAPSHOT_SOURCES = {"traffic": "traffic", "international": "intl_departures", "airfare": "airfare"}
+
+
+# ---------- 4. The key numbers table (decision 28) ----------
+# The model used to leave out numbers its tools returned (2019 passengers, departures...). Now the
+# code writes the numbers table and chat.py ALWAYS inserts it after the model's direct answer, so
+# which numbers appear, and how they are written, is decided here. Only formatting: no arithmetic.
+
+def fmt_count(x):
+    return "n/a" if x is None else f"{x:,}"
+
+
+def fmt_pct(x):
+    return "n/a" if x is None else f"{x:.1f}%"
+
+
+def fmt_part(part):
+    if part["raw_pct"] is None:
+        return f"missing: {part.get('missing_because', 'no value')}"
+    return f"{fmt_pct(part['raw_pct'])} (percentile {part['percentile']:.1f})"
+
+
+def fmt_trend(trend):
+    if not trend.get("period"):
+        return "n/a"
+    return (f"passengers {fmt_pct(trend['passengers_change_pct'])} ({fmt_count(trend['passengers_2025'])} "
+            f"-> {fmt_count(trend['passengers_2026'])}); departures {fmt_pct(trend['departures_change_pct'])}; "
+            f"load factor {fmt_pct(trend['load_factor_2025_pct'])} -> {fmt_pct(trend['load_factor_2026_pct'])}")
+
+
+def airport_rows(entry):
+    """(label, value) rows for one airport result from scoring.airport_score."""
+    status = entry.get("status")
+    if status == "not_found":
+        return [("Capacity Pressure Score", f"not found: '{entry.get('query')}'")]
+    t, parts = entry["traffic"], entry.get("parts")
+    if status == "ok":
+        score = f"{entry['score']:.1f} ({entry['based_on']})"
+        rank = f"{entry['national_rank']} of {entry['ranked_airports']}"
+    else:   # out_of_scope: below the floor, no score and no rank (R3)
+        score = f"no score: below the {scoring.FLOOR:,}-passenger floor"
+        rank = "n/a"
+    rows = [
+        ("Capacity Pressure Score", score),
+        ("National rank", rank),
+        ("Passengers CY2025", fmt_count(t["passengers_2025"])),
+        ("Passengers CY2019", fmt_count(t["passengers_2019"])),
+        ("Passengers CY2024", fmt_count(t["passengers_2024"])),
+        ("Departures CY2025", fmt_count(t["departures_2025"])),
+        ("Departures CY2019", fmt_count(t["departures_2019"])),
+        ("Seats CY2025", fmt_count(t["seats_2025"])),
+        ("Load factor 2025", fmt_pct(t["load_factor_2025_pct"])),
+    ]
+    if parts:
+        rows += [(parts[p]["name"], fmt_part(parts[p])) for p in scoring.PARTS]
+        rows.append(("P4 fare markets 2025", fmt_count(parts["p4"]["fare_markets_2025"])))
+    else:
+        rows.append(("Passenger growth 2025 vs 2019", fmt_pct(t["passenger_growth_2025_vs_2019_pct"])))
+    rows.append((f"{entry['trend_2026'].get('period') or 'Trend 2026'} (not in score)", fmt_trend(entry["trend_2026"])))
+    return rows
+
+
+def markdown_table(header, columns):
+    """columns: one list of (label, value) rows per airport, all with the same labels."""
+    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    labels = []
+    for col in columns:   # keep every label, in first-seen order (a not_found column has fewer rows)
+        labels += [label for label, _ in col if label not in labels]
+    for label in labels:
+        cells = [dict(col).get(label, "") for col in columns]
+        lines.append("| " + " | ".join([label] + cells) + " |")
+    return "\n".join(lines)
+
+
+def column_name(entry):
+    return f"{entry['code']} ({entry['name']})" if entry.get("code") else entry.get("query", "?")
+
+
+def key_table(name, result):
+    """The markdown key numbers table for a result, or None (rank_airports, errors, not_found...)."""
+    if result.get("status") != "ok":
+        return None
+    if name == "get_airport_score":
+        return markdown_table(["Metric", column_name(result)], [airport_rows(result)])
+    if name == "compare_airports":
+        entries = result["airports"]
+        return markdown_table(["Metric"] + [column_name(e) for e in entries], [airport_rows(e) for e in entries])
+    if name == "long_haul_share":
+        r, d = result, result["r495_departures"]
+        low, high = r["share_of_all_departures_range_pct"]
+        rows = [
+            ("Definition", r["definition"]),
+            ("Long-haul share of international flights", fmt_pct(r["long_haul_share_of_international_pct"])),
+            ("Long-haul flights (international, both directions)", fmt_count(r["long_haul_flights"])),
+            ("  of which cargo flights", fmt_count(r["long_haul_cargo_flights"])),
+            ("  of which passenger flights", fmt_count(r["long_haul_passenger_flights"])),
+            ("International flights (both directions)", fmt_count(r["international_flights"])),
+            ("International passengers", fmt_count(r["international_passengers"])),
+            ("Long-haul share of all departures (range)", f"{fmt_pct(low)} to {fmt_pct(high)}"),
+            ("r495 departures: total / domestic / international",
+             f"{fmt_count(d['total'])} / {fmt_count(d['domestic'])} / {fmt_count(d['international'])}"),
+        ]
+        return markdown_table(["Metric", f"{column_name(r)}, CY{r['year']}"], [rows])
+    return None
 
 
 def clean(value):

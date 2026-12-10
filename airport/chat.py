@@ -42,10 +42,23 @@ def user_turn(history, text, log=None, models=None, retry_waits=()):
         log_event(log, "agent_message", text=reply, by="code")
         return {"reply": reply, "ok": False, "tool_calls": turn.tool_calls}
 
+    answer = insert_key_tables(answer, turn.key_tables)
+    # The history gets the full reply, table included: on a follow-up the model sees what the analyst saw
     history.append(llm.model_message(answer))
     print(f"Agent: {answer}\n")
-    log_event(log, "agent_message", text=answer, by="model")
+    log_event(log, "agent_message", text=answer, by="model", key_tables=len(turn.key_tables))
     return {"reply": answer, "ok": True, "tool_calls": turn.tool_calls}
+
+
+def insert_key_tables(answer, tables):
+    """Decision 28: the tools' numbers tables go in ALWAYS, right after the direct answer (the first
+    paragraph that isn't a heading). No check for "did the model write one": that check is fragile, and
+    always inserting can't produce two different tables. No blank line at all -> tables at the end."""
+    if not tables:
+        return answer
+    blocks = answer.strip().split("\n\n")
+    at = next((i for i, b in enumerate(blocks) if not b.lstrip().startswith("#")), len(blocks) - 1) + 1
+    return "\n\n".join(blocks[:at] + list(tables) + blocks[at:])
 
 
 # ---------- The command line (the only part that reads the keyboard) ----------

@@ -136,3 +136,49 @@ def test_below_the_floor_s8():
     result = run_tool("get_airport_score", {"airport": "PSM"})
     assert result["status"] == "out_of_scope" and result["passengers_2025"] == 85_102
     assert "score" not in result and "national_rank" not in result
+
+
+# ---------- The key numbers table (decision 28) ----------
+# The numbers the agent used to leave out in the evals (S2, S3, S4) must be in the code-built table.
+
+def test_key_table_sfo_s4():
+    table = run_tool("get_airport_score", {"airport": "SFO"})["key_table"]
+    for shown in ["61.3 (based on 4 of 4 parts)", "72 of 233", "26,493,111", "27,877,799",
+                  "190,130", "213,016", "-5.0% (percentile 17.6)", "82.3%", "11.8%", "| 68 |"]:
+        assert shown in table, shown
+
+
+def test_key_table_la_vs_santa_ana_s2():
+    table = run_tool("compare_airports", {"airports": ["LA", "Santa Ana"]})["key_table"]
+    assert table.index("LAX") < table.index("SNA")          # columns in the order asked
+    for shown in ["36,790,362", "43,381,770", "5,532,646", "5,216,290", "81.6%", "79.7%",
+                  "274,058", "329,493", "51,256", "47,965", "-15.2%", "6.1%"]:
+        assert shown in table, shown
+
+
+def test_key_table_compare_keeps_not_found_and_out_of_scope_columns():
+    table = run_tool("compare_airports", {"airports": ["PSM", "XYZ"]})["key_table"]
+    assert "no score: below the 100,000-passenger floor" in table and "85,102" in table
+    assert "not found: 'XYZ'" in table
+
+
+def test_key_table_anchorage_s3():
+    table = run_tool("long_haul_share", {"airport": "ANC"})["key_table"]
+    for shown in ["3,000 statute miles", "99.1%", "38,465", "35,104", "3,361", "38,809", "67,302",
+                  "15.8% to 20.6%", "88,001 / 73,934 / 14,067"]:
+        assert shown in table, shown
+
+
+def test_key_table_missing_part_is_said_not_filled():
+    table = run_tool("get_airport_score", {"airport": "HVN"})["key_table"]
+    assert "based on 3 of 4 parts" in table and "missing: 3 fare market(s), at least 5 needed" in table
+
+
+@pytest.mark.parametrize("name, args", [
+    ("rank_airports", {"region": "New England"}),       # the model writes the ranking table itself
+    ("get_airport_score", {"airport": "XYZ"}),          # not_found
+    ("get_airport_score", {"airport": "PSM"}),          # out_of_scope (S8 already passes)
+    ("get_airport_score", {}),                          # error
+])
+def test_no_key_table(name, args):
+    assert "key_table" not in run_tool(name, args)

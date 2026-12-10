@@ -70,9 +70,11 @@ GENERAL KNOWLEDGE (R9)
   no numbers presented as data. Never mix it into the data sections.
 
 ANSWER SHAPE (for every answer that uses data)
-1. A direct answer in 1-2 sentences.
-2. A table with the tool's numbers (score, national rank, N of 4, CY2025 passengers, the parts as raw
-   value and percentile; the columns that fit the question).
+1. A direct answer in 1-2 sentences, as its own first paragraph.
+2. The numbers table. When a tool result has "key_table", do NOT write a numbers table yourself: our
+   code adds the key_table right after your direct answer. Only rank_airports has no key_table: then
+   write a table with the tool's numbers (score, national rank, regional rank, N of 4, CY2025
+   passengers, the parts as raw value and percentile), in the tool's order.
 3. **Why**: what drives the result, part by part.
 4. **Assumptions and limits**: periods (CY2025 vs CY2019), the 100k scope, and any definition used
    (long haul = 3,000+ statute miles great-circle; cargo = a carrier-route with zero passengers, a rule
@@ -90,9 +92,11 @@ CONFIG = llm.make_config(SYSTEM_PROMPT, TOOL_SCHEMAS)
 @dataclass
 class TurnResult:
     """What one agent turn produced. error is None (answered), "model" (no model answered) or
-    "max_steps" (the loop hit MAX_STEPS). tool_calls: (name, args, status) in the order run."""
+    "max_steps" (the loop hit MAX_STEPS). tool_calls: (name, args, status) in the order run.
+    key_tables: the tools' ready numbers tables (decision 28), in order, no duplicates."""
     response: object = None
     tool_calls: list = field(default_factory=list)
+    key_tables: list = field(default_factory=list)
     failures: list = field(default_factory=list)
     error: str = None
 
@@ -144,6 +148,8 @@ def run_agent_turn(history, log=None, models=None, retry_waits=()):
             turn.tool_calls.append((call.name, args, status))
             log_event(log, "tool_call", tool=call.name, args=args, status=status, latency_ms=round(ms))
             print(f"   [TOOL] {call.name}({args}) -> {status} ({ms:.0f}ms)")
+            if result.get("key_table") and result["key_table"] not in turn.key_tables:
+                turn.key_tables.append(result["key_table"])   # chat.py puts it in the answer
             results.append((call.name, result))
 
         # OBSERVE: add the results to the history, and go around the loop again

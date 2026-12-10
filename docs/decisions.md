@@ -150,6 +150,14 @@ Each entry: the decision, the options, what was chosen, and why.
 - **Chosen:** C) paid tier, evals on gemini-3.5-flash.
 - **Why:** "Free-tier quota is too small for even one full eval pass." The paid tier also leaves quota to re-measure the fixes, on the model that answers first.
 
+### 28. Numbers table in code (fix #1 after the evals)
+- **Context:** the agent left out numbers its tools returned: 2019 passengers and departures in S2 (LA vs SNA), departures in S4 (SFO), ANC's 67,302 international passengers in S3. "before fix 1" (3 runs of S2, S3, S4): the 4 checks on those numbers passed 2 of 12 times.
+- **Options:** A) a stricter prompt rule listing the required numbers (soft). B) the tools return a ready `key_table` (markdown) and the code puts it in the answer (hard).
+- **Chosen:** B, with the table ALWAYS inserted by `chat.insert_key_tables` after the direct answer; the prompt tells the model not to write its own numbers table. Only `get_airport_score`, `compare_airports` and `long_haul_share` have one; `rank_airports` keeps the model's table (S1 already passed).
+- **Why:** "Detecting 'the model left it out' is fragile; if the model pastes an edited table, we'd get two different tables. Always-insert is simpler and can't duplicate."
+- **Result:** "after fix 1" (3 runs of S2, S3, S4): 12 of 12; HARD violations 8 → 0. "after fix 1 all" (all 11 once): 1 HARD violation (S9 "average", known, not related) vs 4 in the baseline. The new SOFT fails (S1 "tiny base", S2 "not congestion", S3 "rule of thumb") are wording the check patterns miss ("very small CY2019 base", "rather than physical airfield congestion", "rule-of-thumb"); the content is there.
+- **Limit seen:** when the model leaks its own reasoning into a reply ("Let's carefully construct the answer..."; seen in follow-up turns before this fix too), the table is inserted after that first paragraph, and once the model wrote "Key Table: (tool output will insert it right here)" (S6 turn 2, "after fix 1 all").
+
 ## Definitions
 
 - **Long haul:** 3,000+ statute miles, great-circle distance. Cargo and passenger flights shown separately.
