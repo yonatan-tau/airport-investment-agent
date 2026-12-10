@@ -11,7 +11,7 @@ How it works and what it can't do: [DESIGN.md](DESIGN.md) (start with its TL;DR)
 Tested on Windows PowerShell with Python 3.14.10.
 
 ```powershell
-git clone <this repo> airport-investment-agent
+git clone https://github.com/yonatan-tau/airport-investment-agent.git airport-investment-agent
 cd airport-investment-agent
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1          # macOS/Linux: source .venv/bin/activate

@@ -209,6 +209,11 @@ Each entry: the decision, the options, what was chosen, and why.
 - **Chosen:** A. `llm.get_client()` creates the client on first use; with no `GEMINI_API_KEY`, `generate` returns the failure "no API key", `failure_message` shows `NO_KEY_MESSAGE` ("Set GEMINI_API_KEY in .env, see README"), and `chat.chat_loop` ends the chat after it (summary printed, no traceback). Tests: `test_llm.py` (no key, lazy creation), `test_agent.py` (CLI ends cleanly).
 - **Why:** "A reviewer runs pytest first; a setup error is a bad first impression."
 
+### 37. Create the GitHub repo
+- **Options:** A) the `gh` CLI (`gh repo create` from the terminal). B) the GitHub website (create an empty repo, then `git remote add` and `git push`).
+- **Chosen:** B, named `airport-investment-agent`, public: https://github.com/yonatan-tau/airport-investment-agent
+- **Why:** "No extra install; public so reviewers can open it without an invite; nothing sensitive in it (public data, no key)."
+
 ## Definitions
 
 - **Long haul:** 3,000+ statute miles, great-circle distance. Cargo and passenger flights shown separately.
