@@ -87,6 +87,32 @@ Each entry: the decision, the options, what was chosen, and why.
 - **Chosen:** A) national, then filter by region.
 - **Why:** "An airport keeps the same score whatever the question, so answers stay consistent."
 
+### 16. Suggestions for an unknown airport code
+- **Options:** A) close codes by spelling plus matches on city/airport name ("Portland" → PDX, PWM). B) close codes by spelling only.
+- **Chosen:** A) spelling and place names.
+- **Why:** "Analysts often type place names, not codes."
+
+### 17. Known airport with no 2025 traffic
+- **Options:** A) "out of scope" with 0 CY2025 passengers and the floor (R3). B) "not found".
+- **Chosen:** A) out of scope.
+- **Why:** "The airport exists; saying 'not found' would be wrong."
+
+### 18. Ties in the score
+- **Options:** A) rank on the score rounded to 1 decimal. B) rank on the unrounded score.
+- **Chosen:** A) rounded to 1 decimal; tied airports share the best rank (1, 2, 2, 4).
+- **Why:** "Two airports shown with the same score should share a rank."
+
+### 19. MVY and the New England list
+- **Options:** A) keep the 100k floor and correct the spec's New England list to 10 airports (MVY, 87,587 CY2025 passengers, is below the floor). B) lower the floor so MVY gets in.
+- **Chosen:** A) keep the floor; spec.md section 5 and scenario S1 list 10 airports, MVY is a second below-floor example next to PSM.
+- **Why:** "The floor is a deliberate rule; the list was a counting mistake."
+
+### 20. Small airports lead the ranking
+- **Context:** in scoring run 2026-12-10, small airports lead New England: HVN 1st, ACK 4th, BOS 6th.
+- **Options:** A) keep the score as demand pressure and explain scale explicitly. B) add size as a 5th part.
+- **Chosen:** A) the score stays demand pressure. Ranking and comparison results carry CY2025 passengers next to every score, and the agent says when a large airport may be a bigger absolute opportunity.
+- **Why:** "The score measures pressure, not size; size is easy to see on its own, so the agent shows passengers next to every score and says when a large airport may be a bigger absolute opportunity."
+
 ## Definitions
 
 - **Long haul:** 3,000+ statute miles, great-circle distance. Cargo and passenger flights shown separately.

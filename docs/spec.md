@@ -104,8 +104,11 @@ By hand, 4 parts: percentiles 80, 60, 40, 90 → (80 + 60 + 40 + 90) / 4 = 67.5,
 - A regional question **filters** the national list. The answer shows the **national rank**
   (of 233) and the **rank within the region**.
 - A region is a list of state codes (`airports.state`). Built in: **New England = CT, MA, ME,
-  NH, RI, VT** (11 in-scope airports: BOS, BDL, PVD, PWM, HVN, BTV, MHT, BGR, ACK, ORH, MVY). Any
-  other region is given as states.
+  NH, RI, VT** (10 in-scope airports: BOS, BDL, PVD, PWM, HVN, BTV, MHT, BGR, ACK, ORH; MVY,
+  with 87,587 CY2025 passengers, is below the floor, decision 19). Any other region is given as
+  states.
+- Every ranked airport shows its **CY2025 passengers next to its score** (decision 20), so scale
+  is visible even though it is not part of the score.
 
 ## 6. What a comparison returns
 
@@ -157,6 +160,10 @@ For each airport in the comparison, side by side:
   data; delay data could not be reached (BTS TranStats is blocked, see `docs/data_check.md`).
 - It is not a return on investment: no costs, revenues, gate counts, airport finances or
   construction plans are in the data.
+- It is **not a measure of size** (decision 20). A small airport under strong pressure can rank
+  above a large one where a smaller pressure applies to far more passengers; the agent shows
+  passengers next to every score and says when a large airport may be a bigger absolute
+  opportunity.
 - "Unmet demand" is not measured directly; P2, P3 and P4 are proxies for it.
 
 ## 10. Rules the agent must follow
@@ -192,8 +199,11 @@ These are accepted for now and documented; they also go into DESIGN.md.
   rankings look dominated by load factor.
 - **P4 covers only half the airports:** 117 of 233 have ≥ 5 fare markets, so about half the
   scores are based on 3 of 4 parts and are not exactly like for like with the others.
-- **Island and resort fares look like pressure.** ACK (+90%) and MVY (+88%) have high premiums
-  from seasonality and short peak seasons, not necessarily a lack of capacity.
+- **Island and seasonal fares look like pressure.** ACK (+90.1%, percentile 98.3) and MVY
+  (+88.3%, below the floor so not scored) have high premiums from seasonality and short peak
+  seasons, not necessarily a lack of capacity. In scoring run 2026-12-10, P4 is what puts ACK
+  4th in New England (score 63.1, national rank 65): without P4 its score would be 51.4, 6th in
+  New England, behind BOS.
 - **Growth vs 2019 rewards new airline bases** from a tiny base (ILG, HVN). Percentiles stop them
   from distorting other airports, but they still rank at the top of P1.
 - **Percentiles lose magnitude:** two airports next to each other in rank can be far apart or
