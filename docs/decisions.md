@@ -214,6 +214,12 @@ Each entry: the decision, the options, what was chosen, and why.
 - **Chosen:** B, named `airport-investment-agent`, public: https://github.com/yonatan-tau/airport-investment-agent
 - **Why:** "No extra install; public so reviewers can open it without an invite; nothing sensitive in it (public data, no key)."
 
+### 38. Replace the DESIGN.md architecture diagram
+- **Context:** the section 2 diagram was 9 file boxes in one row: unreadable without zoom, and it didn't show where AI is used vs code.
+- **Options:** A) a simpler concept diagram (top-to-bottom, about 6 boxes, two parts: data prep and answering a question; the model in one color, code in another). B) keep it.
+- **Chosen:** A.
+- **Why:** "It's the first visual a reviewer sees and should show 'the model explains, the code computes'."
+
 ## Definitions
 
 - **Long haul:** 3,000+ statute miles, great-circle distance. Cargo and passenger flights shown separately.

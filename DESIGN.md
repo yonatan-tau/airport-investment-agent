@@ -41,16 +41,28 @@ whether pressure justifies a building project.
 ## 2. Architecture
 
 ```mermaid
-flowchart LR
-    A["Public APIs and files<br/>Socrata (BTS/DOT), FAA, OurAirports"] --> B["scripts/fetch_data.py<br/>checks, then writes"]
-    B --> C["data/ snapshot<br/>CSV, committed"]
-    C --> D["airport/data.py<br/>load"]
-    D --> E["airport/scoring.py<br/>score, ranks, shares"]
-    E --> F["airport/tools.py<br/>4 tools"]
-    F <--> G["airport/agent.py<br/>agent loop, Gemini via llm.py"]
-    G --> H["airport/chat.py<br/>CLI chat"]
-    H -.-> I["evals/<br/>11 scenarios, code checks"]
+flowchart TB
+    subgraph PREP["Data prep (run by hand; monthly in production)"]
+        API["Public APIs<br/>BTS/DOT, FAA, OurAirports"] --> FETCH["fetch_data.py<br/>sanity checks"]
+        FETCH --> SNAP["data/ snapshot"]
+    end
+    subgraph ANS["Answering a question"]
+        Q["Analyst question"] --> GEM["Gemini<br/>understands, picks a tool,<br/>explains"]
+        GEM <--> TOOLS["Tools + scoring in code<br/>every number, score, rank"]
+        GEM --> OUT["Answer<br/>key numbers table<br/>inserted by code"]
+    end
+    SNAP --> TOOLS
+    EV["evals/<br/>11 scenarios, code checks"] -.-> ANS
+
+    classDef ai fill:#e9d5ff,stroke:#7c3aed,stroke-width:2px,color:#1f1147
+    classDef code fill:#e5e7eb,stroke:#6b7280,color:#111827
+    classDef input fill:#ffffff,stroke:#9ca3af,color:#111827
+    class GEM ai
+    class FETCH,SNAP,TOOLS,OUT,EV code
+    class API,Q input
 ```
+
+*Purple: the model. Grey: code.*
 
 - `fetch_data.py` checks the snapshot before writing it (e.g. BOS/LAX/SFO/SNA/ANC vs FAA within
   2%) and fails loudly instead of saving bad data.
