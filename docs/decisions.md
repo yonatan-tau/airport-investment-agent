@@ -175,6 +175,13 @@ Each entry: the decision, the options, what was chosen, and why.
 - **Result:** "eval run 2026-12-10 after fix 2" (3 runs of S5, S6): leak check 6/6 (before 1/6); HARD violations 6 → 0; scenarios passed 1/6 → 3/6. The code dropped notes in 2 of the 6 follow-up turns. "after fix 2 all" (all 11 once): leak check 11/11; 1 HARD violation (S9 "average", the known one, also in "after fix 1 all"); the code dropped notes in both follow-ups (S5, S6). The 3 SOFT fails after (S5 run 1 "four times", S6 runs 2 and 3 "tiny 2019 base") were one-part answers with 0 characters dropped, so the fix didn't change them: model variation, and in S6 run 2 the check pattern missing "very small CY2019 baseline". Kept.
 - **Limit:** the fix hides the notes but doesn't make the model think internally: follow-up answers still sometimes come with 0 thinking tokens. If the model ever wrote notes INSIDE the answer part, the eval check would catch it but the code wouldn't remove it.
 
+### 31. Final transcripts; tests read frozen copies; keep the SFO soft miss
+- **Context:** the final transcripts ("demo run 2026-12-10 final", gemini-3.5-flash, 10 of 10 calls, no fallback) broke 2 matcher tests in `tests/test_evals.py`, which read the live `transcripts/` files: the new LA answer no longer says "seven times", and the new SFO answer says "top 15%" (= 100 − 85.4, computed by the model: a SOFT R6 miss the `no_invented_numbers` check catches). All other checks on the final transcripts pass, incl. no leaked notes 5/5.
+- **Options:** A) freeze the committed (fix #2) LA, Anchorage and SFO transcripts in `tests/fixtures/transcripts/` and point the tests there. B) rewrite the tests to the new transcripts (breaks again on every regeneration).
+- **Chosen:** A, and the SFO transcript is kept as it is.
+- **Why (user):** the tests check the matcher, not the latest demo; the SFO transcript honestly shows a soft miss that the evals catch, and the README/DESIGN will say so.
+- **Also (logging only, no change to the agent):** `PRICES_PER_1M_USD` now prices gemini-3.5-flash at $1.50 in / $9.00 out per 1M (paid tier, ai.google.dev/pricing); the cost line says "paid-tier list prices", not "free tier".
+
 ## Definitions
 
 - **Long haul:** 3,000+ statute miles, great-circle distance. Cargo and passenger flights shown separately.

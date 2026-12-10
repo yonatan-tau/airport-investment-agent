@@ -1,9 +1,9 @@
 # Transcript: 3-anchorage-long-haul
 
-- Run: **demo run 2026-12-10** (`scripts/demo_run.py`)
+- Run: **demo run 2026-12-10 final** (`scripts/demo_run.py`)
 - Snapshot: `data/`, fetched 2026-12-10
 - Model order: gemini-3.5-flash, gemini-3.6-flash, gemini-3.5-flash-lite (fallback)
-- Log: `logs/20261210-130727-7163.jsonl` (not committed)
+- Log: `logs/20261210-165715-382b.jsonl` (not committed)
 
 ---
 
@@ -14,54 +14,41 @@ Tool calls (run in code):
 
 **Agent** (gemini-3.5-flash):
 
-At Ted Stevens Anchorage International Airport (ANC), long-haul flights (3,000+ statute miles) account for an estimated **15.8% to 20.6% of all departures** in CY2025. Among international flights specifically, long-haul operations comprise **99.1%**.
+In CY2025 at Ted Stevens Anchorage International Airport (ANC), long-haul flights account for 99.1% of all international flights, while the long-haul share of total airport departures is estimated between 15.8% and 20.6%.
 
-### Long-Haul Operations Summary (CY2025)
+| Metric | ANC (Ted Stevens Anchorage International Airport), CY2025 |
+|---|---|
+| Definition | long haul = great-circle distance of at least 3,000 statute miles |
+| Long-haul share of international flights | 99.1% |
+| Long-haul flights (international, both directions) | 38,465 |
+|   of which cargo flights | 35,104 |
+|   of which passenger flights | 3,361 |
+| International flights (both directions) | 38,809 |
+| International passengers | 67,302 |
+| Long-haul share of all departures (range) | 15.8% to 20.6% |
+| r495 departures: total / domestic / international | 88,001 / 73,934 / 14,067 |
 
-| Metric | Value |
-| :--- | :--- |
-| Airport | Ted Stevens Anchorage International Airport (ANC) |
-| Period | CY2025 |
-| Long-Haul Share of All Departures (Range) | 15.8% – 20.6% |
-| Long-Haul Share of International Flights | 99.1% |
-| Total Long-Haul Flights | 38,465 |
-| Long-Haul Cargo Flights | 35,104 |
-| Long-Haul Passenger Flights | 3,361 |
-| Total International Flights | 38,809 |
-| Domestic Departures (r495 Segment Summary) | 73,934 |
-| International Departures (r495 Segment Summary) | 14,067 |
-| Total Departures (r495 Segment Summary) | 88,001 |
+**Why**:
+The overwhelming majority of long-haul flights at ANC consist of international cargo traffic. Out of 38,465 long-haul international flights (counted in both directions), 35,104 were cargo flights and 3,361 were passenger flights. In total, ANC logged 38,809 international flights and 67,302 international passengers in CY2025.
 
----
+**Assumptions and limits**:
+- **Long-haul definition**: Flights with a great-circle distance of at least 3,000 statute miles.
+- **Cargo classification**: Uses a rule of thumb where cargo is defined as any carrier-route with zero passengers. Belly cargo on passenger flights is counted as passenger flights.
+- **Data availability**: Destination distance data is only available for international flights in this dataset, so any domestic legs of 3,000+ statute miles are not counted.
+- **Departure share range**: The lower bound (15.8%) uses total departures from the r495 traffic summary (88,001 total departures, 73,934 domestic, and 14,067 international). The upper bound (20.6%) uses the international table, which captures foreign cargo carriers not fully reported in r495.
+- **Score context**: Long-haul share is provided for operational context and is not part of the Capacity Pressure Score.
 
-### Why
-* **Cargo Operations**: Long-haul traffic at Anchorage is overwhelmingly driven by cargo flights (35,104 cargo flights out of 38,465 total long-haul flights), compared to 3,361 long-haul passenger flights.
-* **International Share**: Almost all of ANC's international flights (99.1% of 38,809 international flights to and from the airport) meet the 3,000+ statute mile threshold.
-
----
-
-### Assumptions and Limits
-* **Timeframe**: Data is for Calendar Year 2025 (CY2025).
-* **Long-Haul Definition**: Defined as a great-circle distance of at least 3,000 statute miles.
-* **Cargo Rule of Thumb**: Cargo is defined as a carrier-route with reported flights and zero passengers; belly cargo on passenger flights is counted under passenger flights.
-* **Domestic Destination Limitation**: Destination data is only available for international flights in the source data. Domestic flights of 3,000+ miles (e.g., to the contiguous US) cannot be counted, so the true share of all departures may be higher.
-* **Range Explanation**: The lower bound (15.8%) uses international departures from the segment summary table (r495), while the upper bound (20.6%) uses the international segment table (which includes foreign cargo carriers omitted from r495).
-* **Score Context**: Long-haul share is a standalone operational metric and is not part of the Capacity Pressure Score.
-
----
-
-### General knowledge, not from our data
-Anchorage International Airport acts as a prominent global cargo hub and refueling stop for transpacific freight routes between Asia and North America due to its geographical location along polar and great-circle flight paths.
+**General knowledge, not from our data**:
+Ted Stevens Anchorage International Airport functions as a major global transpacific freighter refueling hub due to its location near the great-circle route connecting major North American and Asian commercial centers.
 
 ---
 
 Chat summary:
 
 ```
-[POD] chat summary (logs\20261210-130727-7163.jsonl)
-   chat time: 57.4s (including the analyst's typing)
-   model calls: 2 | latency total 57.4s, average 28.7s
-   tokens: 4719 in, 705 out, 1733 thinking
-   ESTIMATED cost (list price; we run on the free tier): $0.00000 per this chat, ~$0.00/day at 200 chats
-   (cost covers 0 of 2 calls: no price for the other models)
+[POD] chat summary (logs\20261210-165715-382b.jsonl)
+   chat time: 10.0s (including the analyst's typing)
+   model calls: 2 | latency total 10.0s, average 5.0s
+   tokens: 4997 in, 429 out, 1244 thinking
+   ESTIMATED cost (paid-tier list prices): $0.02255 per this chat, ~$4.51/day at 200 chats
 ```

@@ -56,6 +56,20 @@ def test_summary_totals_and_estimated_cost(tmp_path):
     assert read_events(log)[-1]["event"] == "summary"
 
 
+def test_primary_model_is_priced_with_thinking_as_output(tmp_path):
+    # gemini-3.5-flash (the first chat model) at $1.50 in / $9.00 out per 1M tokens.
+    log = logs.ChatLog(folder=tmp_path)
+    log.event("model_call", step=1, model="gemini-3.5-flash", fallbacks=[], latency_ms=1000,
+              input_tokens=1_000_000, output_tokens=100_000, thinking_tokens=100_000, tool_calls=[])
+    s = log.summary()
+    # 1M input * $1.50 + (100k output + 100k thinking) * $9.00/1M = 1.50 + 1.80
+    assert s["estimated_cost_usd"] == pytest.approx(3.30)
+    assert s["priced_calls"] == 1
+    text = log.write_summary()
+    assert "paid-tier list prices" in text and "free tier" not in text
+    assert "cost covers" not in text   # every call was priced
+
+
 def test_empty_chat_summary_does_not_divide_by_zero(tmp_path):
     s = logs.ChatLog(folder=tmp_path).summary()
     assert s["model_calls"] == 0 and s["avg_latency_ms"] == 0

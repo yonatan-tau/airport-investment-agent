@@ -73,7 +73,8 @@ def test_required_numbers_are_stricter():
 
 
 def _answers(path):
-    """The agent's answers in a demo transcript (transcripts/*.md)."""
+    """The agent's answers in a demo transcript. The tests read FROZEN copies in tests/fixtures/transcripts/
+    (the committed demo transcripts as of fix #2, decision 31): regenerating transcripts/ must not break them."""
     text = (ROOT / path).read_text(encoding="utf-8")
     return re.findall(r"\*\*Agent\*\*[^\n]*\n(.*?)\n---\n\n(?:\*\*Analyst|Chat summary)", text, re.S)
 
@@ -82,14 +83,14 @@ def test_demo_transcript_2_seven_times_is_caught():
     """The demo answer for LA vs Santa Ana says 'nearly seven times as many passengers': that and
     only that is flagged against the real tool result."""
     pool = numbers.pool([run_tool("compare_airports", {"airports": ["LA", "Santa Ana"]})])
-    [answer] = _answers("transcripts/2-la-vs-santa-ana.md")
+    [answer] = _answers("tests/fixtures/transcripts/2-la-vs-santa-ana.md")
     problems = numbers.invented_numbers(answer, pool)
     assert len(problems) == 1 and "seven times" in problems[0]
 
 
 def test_demo_transcripts_3_and_4_are_clean():
-    for path, tool, args in [("transcripts/3-anchorage-long-haul.md", "long_haul_share", {"airport": "ANC"}),
-                             ("transcripts/4-sfo-unmet-demand.md", "get_airport_score", {"airport": "SFO"})]:
+    for path, tool, args in [("tests/fixtures/transcripts/3-anchorage-long-haul.md", "long_haul_share", {"airport": "ANC"}),
+                             ("tests/fixtures/transcripts/4-sfo-unmet-demand.md", "get_airport_score", {"airport": "SFO"})]:
         pool = numbers.pool([run_tool(tool, args)])
         for answer in _answers(path):
             assert numbers.invented_numbers(answer, pool) == [], path

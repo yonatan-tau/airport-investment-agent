@@ -13,16 +13,15 @@ from datetime import datetime
 from pathlib import Path
 
 # ---------- Cost: an ESTIMATE ----------
-# USD per 1 million tokens, list price. We run on the FREE tier, so this is
-# "what it WOULD cost", not what we pay. Thinking tokens are billed as output.
+# USD per 1 million tokens, PAID-TIER LIST PRICES (Standard). Thinking tokens are billed as
+# output, so summary() adds them to the output tokens before pricing.
 # A model missing from this table is counted, but not priced (the summary says so).
-# Source: Google's Gemini API pricing page (aistudio.google.com/docs/pricing), Standard, paid tier,
-# read 2026-12-10. gemini-3.6-flash: the price "through December 31, 2026" (it doubles on 2027-01-01).
-# gemini-3.5-flash (the primary chat model) could not be confirmed on that page, so it is left
-# UNPRICED rather than guessed: the summary then says how many calls were not priced.
+# Source: Google's Gemini API pricing page (ai.google.dev/pricing), Standard, paid tier, 2026-12-10.
+# gemini-3.6-flash: introductory price through 2026-12-31; from 2027-01-01 it is 1.50 / 7.50.
 PRICES_PER_1M_USD = {
-    "gemini-3.5-flash-lite": {"input": 0.30, "output": 2.50},
+    "gemini-3.5-flash": {"input": 1.50, "output": 9.00},
     "gemini-3.6-flash": {"input": 0.75, "output": 3.75},
+    "gemini-3.5-flash-lite": {"input": 0.30, "output": 2.50},
 }
 CHATS_PER_DAY = 200   # placeholder volume for cost estimates: a team of analysts, not the public
 
@@ -92,7 +91,7 @@ class ChatLog:
             f"   model calls: {s['model_calls']} | latency total {s['total_latency_ms'] / 1000:.1f}s, "
             f"average {s['avg_latency_ms'] / 1000:.1f}s",
             f"   tokens: {s['input_tokens']} in, {s['output_tokens']} out, {s['thinking_tokens']} thinking",
-            f"   ESTIMATED cost (list price; we run on the free tier): ${s['estimated_cost_usd']:.5f} "
+            f"   ESTIMATED cost (paid-tier list prices): ${s['estimated_cost_usd']:.5f} "
             f"per this chat, ~${s['estimated_cost_usd'] * CHATS_PER_DAY:.2f}/day at {CHATS_PER_DAY:,} chats",
         ]
         if wall_seconds is not None:
