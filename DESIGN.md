@@ -1,5 +1,18 @@
 # Design: Airport Investment Intelligence Agent
 
+## TL;DR
+
+- **What the score measures:** demand pressure on an airport's capacity, from 4 parts (passenger
+  growth, load factor, seat lag, fare premium). Not profit, not congestion.
+- **Model vs code:** the model understands the question and explains; the code computes every
+  number, score and rank.
+- **Evaluation:** 11 scenarios with code-only checks. Two fixes, each measured before and after:
+  the required numbers checks went from 2 of 12 to 12 of 12, the leaked notes check from 1 of 6
+  to 6 of 6.
+- **What we can't measure:** delays, real capacity (gates, runways), ROI.
+- **Known gaps:** the model still sometimes computes on its own, and S9 still fails one HARD
+  check.
+
 A short design document: what the agent measures, how it is built, where AI is used, and what
 it can't do. Depth lives elsewhere: every decision with its options in
 [docs/decisions.md](docs/decisions.md) ("d.N" below), the exact score in
@@ -67,10 +80,10 @@ How far the data got on the 4 sample questions:
 
 | Question | Coverage |
 |---|---|
-| New England terminal expansion candidates | **Full**: a ranking of the 10 in-scope New England airports. |
-| LA vs Santa Ana congestion | **Partial**: demand pressure side by side; congestion itself needs delay or capacity data we don't have. SNA's passenger cap appears only as labelled general knowledge. |
-| Long-haul share at Anchorage | **A range**: 99.1% of international flights; **15.8% to 20.6%** of all departures, because domestic flights have no destinations in r495 (spec §7). |
-| Unmet demand at SFO | **Proxies**: unmet demand isn't measured directly; full planes, seat lag and fare premium stand in for it. Runways and fog appear only as labelled general knowledge. |
+| New England terminal expansion candidates | **Full**: a ranking of the 10 in-scope airports. |
+| LA vs Santa Ana congestion | **Partial**: demand pressure only; no delay or capacity data. |
+| Long-haul share at Anchorage | **A range**: 15.8% to 20.6% of departures; domestic destinations unknown. |
+| Unmet demand at SFO | **Proxies**: not measured directly; runways and fog only as general knowledge. |
 
 ## 4. Scoring methodology: the Capacity Pressure Score
 
@@ -189,8 +202,7 @@ checked by the evals (spec §10).
 | Score **pressure, not size** (d.3, d.20) | Add size as a 5th part | Pressure is what an investment relieves; size is easy to show on its own | Small airports lead (HVN 1st, BOS 6th in New England); the agent must explain scale |
 | **Snapshot**, not live API calls (d.1) | Call the APIs during the chat | Data updates monthly; live calls add only latency and failure risk | Data is as of the fetch date; must be re-fetched |
 | **Equal weights** (d.3) | Tuned weights | No evidence for any other weighting; easy to explain | Load factor already counts twice (P2, P3) |
-| **Percentile ranks** (d.13) | Min-max rescaling | Outliers can't distort others; "above X% of airports" | Loses magnitude; raw values shown alongside |
-| **Average of available parts**, "N of 4" (d.14) | Missing part = neutral 50 | Shows the uncertainty instead of hiding it | Half the scores use 3 parts, not quite like for like |
+| **Percentile ranks**, averaged over the available parts with "N of 4" (d.13, d.14) | Min-max rescaling; a missing part as neutral 50 | Outliers can't distort others; missing data is shown, not hidden | Loses magnitude (raw values shown alongside); half the scores use 3 parts |
 | **Gemini only**, fallback across Gemini models (d.4, d.22) | Add Groq as a second provider | Less integration for a one-day prototype | A Gemini-wide overload stops the chat |
 | **CLI only** (d.5) | A web page, voice | The core agent first; the page was polish if time allowed | No UI; voice (a bonus) not built |
 | **No LLM judge** (d.8) | A judge model grades answers | Exact, repeatable, no extra quota | Reasoning quality is read by a person, not scored |

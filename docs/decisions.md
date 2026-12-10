@@ -193,6 +193,11 @@ Each entry: the decision, the options, what was chosen, and why.
 - **Chosen:** A.
 - **Why:** "The assignment asks for a short document."
 
+### 34. DESIGN.md length
+- **Options:** A) a TL;DR at the top plus small cuts (one line per question in section 3's coverage table; merge the "average of available parts" row into the percentiles row in section 8). B) an aggressive cut to about 1,500 words.
+- **Chosen:** A. Section 7's fix #1 / fix #2 bullets stay: they explain why, which the table can't.
+- **Why:** "Reviewers skim, so the TL;DR makes it short to read without losing the evaluation story."
+
 ## Definitions
 
 - **Long haul:** 3,000+ statute miles, great-circle distance. Cargo and passenger flights shown separately.
