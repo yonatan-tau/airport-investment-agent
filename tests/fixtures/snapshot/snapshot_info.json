@@ -1,0 +1,8 @@
+{
+  "fetched_on": "2026-12-10",
+  "current_year": 2025,
+  "sources": {
+    "traffic": {"dataset": "r495-tyji", "latest": "2026-01"},
+    "airfare": {"dataset": "tfrh-tu9e", "latest": "2026-Q1"}
+  }
+}

@@ -14,7 +14,7 @@ Built by hand with **no agent frameworks**, so every part can be explained in th
 don't introduce LangChain/ADK/etc.; prefer plain, readable Python with explanatory comments.
 Reference projects (read-only; never modify them): ..\medipoint-agent and ..\selent-support-agent.
 
-Current state: project setup done. Data check finished (docs/data_check.md, scripts in `scripts/`, downloads in `data/raw/`, gitignored). All decisions recorded (docs/decisions.md). `airport/llm.py` and `airport/logs.py` adapted from medipoint, with tests. Not built yet: `scripts/fetch_data.py` (snapshot), data loader, scoring, tools, agent loop, CLI, evals, README, DESIGN.md.
+Current state: project setup done. Data check finished (docs/data_check.md, scripts in `scripts/`, downloads in `data/raw/`, gitignored). All decisions recorded (docs/decisions.md). `airport/llm.py` and `airport/logs.py` adapted from medipoint, with tests. Data snapshot built (`scripts/fetch_data.py`, fetched 2026-12-10, committed in `data/`) with its loader `airport/data.py` and tests. Not built yet: scoring, tools, agent loop, CLI, evals, README, DESIGN.md.
 
 ## Working rules
 
@@ -53,7 +53,9 @@ numbers returned by tools.
 |---|---|
 | `airport/llm.py` | **The only file that imports `google.genai`.** Chat-model fallback (`MODELS`), `generate(history, config, models, retry_waits)` (chat: no waits, next model; evals: one model, wait and retry on 429/503, waits added to `WAITED_SECONDS`; network errors count as failures, never crash), `failure_message(failures)` (`BUSY_MESSAGE` when every failure was 429/503, else `ERROR_MESSAGE`), `make_config`, message helpers. Adapted from medipoint without `embed`/`judge`. |
 | `airport/logs.py` | `ChatLog(folder)`: one JSON-lines file per chat in `logs/` (gitignored), events `user_message`, `agent_message`, `model_call`, `tool_call`, `error`, `summary`; `summary()` / `write_summary()` with an estimated cost (`PRICES_PER_1M_USD`, `CHATS_PER_DAY`). No masking: there is no personal data. |
+| `scripts/fetch_data.py` | Builds the snapshot: Socrata API calls (r495, 4 international T-100 tables, airfare) + FAA/OurAirports downloads, one request at a time with retries; raw answers in `data/raw/` (gitignored, `--use-cache` rebuilds from them, byte-identical). Writes `data/airports.csv`, `traffic_monthly.csv`, `international_routes.csv`, `airfare_markets.csv`, `snapshot_info.json` (committed, about 3.5 MB). `check()` fails loudly before writing (BOS/LAX/SFO/SNA/ANC vs FAA within 2%, ≥20 New England airports, no seats < passengers in scope, complete months, ANC long haul ≥90% …). |
+| `airport/data.py` | `load_snapshot(folder)` → `Snapshot` (airports by code, monthly, yearly, international_routes with `is_cargo`, airfare_markets, info). Yearly load factor = sum passengers / sum seats; international = total − domestic. No network, no scoring. |
 | `scripts/check_*.py`, `socrata_query.py`, `peek_excel.py`, `sanity_numbers.py` | The data-check scripts (docs/data_check.md). Not used by the agent. |
-| `tests/` | Pytest code checks, no model calls: `test_llm.py` (fake client: fallback, retries, busy message), `test_logs.py`. |
+| `tests/` | Pytest code checks, no model calls: `test_llm.py` (fake client: fallback, retries, busy message), `test_logs.py`, `test_data.py` (tiny fixture in `tests/fixtures/snapshot/` + a smoke test on the committed `data/`). |
 
 - Anything that calls the model belongs in `llm.py`.

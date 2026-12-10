@@ -1,0 +1,5 @@
+code,year,month,total_departures,total_passengers,total_seats,total_freight_lbs,total_mail_lbs,total_distance_flight,domestic_departures,domestic_passengers,domestic_seats,domestic_freight_lbs,domestic_mail_lbs,domestic_distance_flight
+AAA,2025,2025-01,1,10,100,0,0,100.0,1,10,100,0,0,100.0
+AAA,2025,2025-02,10,900,1000,50,5,500.0,7,600,700,20,5,300.0
+AAA,2026,2026-01,2,150,200,0,0,200.0,2,150,200,0,0,200.0
+BBB,2025,2025-01,4,0,0,8000,0,1500.0,4,0,0,8000,0,1500.0

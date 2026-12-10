@@ -1,0 +1,140 @@
+{
+  "fetched_on": "2026-12-10",
+  "built_by": "scripts/fetch_data.py",
+  "current_year": 2025,
+  "base_year": 2019,
+  "years": [
+    2019,
+    2024,
+    2025
+  ],
+  "ytd_year": 2026,
+  "snapshot_floor_passengers": 2500,
+  "files": {
+    "airports": {
+      "rows": 603,
+      "bytes": 56463
+    },
+    "traffic_monthly": {
+      "rows": 25810,
+      "bytes": 1916000
+    },
+    "international_routes": {
+      "rows": 33924,
+      "bytes": 1198873
+    },
+    "airfare_markets": {
+      "rows": 6765,
+      "bytes": 327628
+    }
+  },
+  "sources": {
+    "traffic": {
+      "dataset": "r495-tyji",
+      "url": "https://data.transportation.gov/resource/r495-tyji.json",
+      "title": "AFF - T100 Segment Summary By Origin Airport",
+      "latest": "2026-08",
+      "rows_fetched": 39644,
+      "used_in": [
+        "traffic_monthly",
+        "airports"
+      ]
+    },
+    "intl_departures": {
+      "dataset": "innc-gbgc",
+      "url": "https://data.transportation.gov/resource/innc-gbgc.json",
+      "title": "T-100 international segment, departures",
+      "latest": "2026-06",
+      "rows_fetched": 33924,
+      "used_in": [
+        "international_routes"
+      ]
+    },
+    "intl_passengers": {
+      "dataset": "xgub-n9bw",
+      "url": "https://data.transportation.gov/resource/xgub-n9bw.json",
+      "title": "T-100 international segment, passengers",
+      "latest": "2026-06",
+      "rows_fetched": 26706,
+      "used_in": [
+        "international_routes"
+      ]
+    },
+    "intl_seats": {
+      "dataset": "bpdu-tujd",
+      "url": "https://data.transportation.gov/resource/bpdu-tujd.json",
+      "title": "T-100 international segment, seats",
+      "latest": "2026-06",
+      "rows_fetched": 28590,
+      "used_in": [
+        "international_routes"
+      ]
+    },
+    "intl_freight": {
+      "dataset": "u4sg-r5vg",
+      "url": "https://data.transportation.gov/resource/u4sg-r5vg.json",
+      "title": "T-100 international segment, freight",
+      "latest": "2026-06",
+      "rows_fetched": 10266,
+      "used_in": [
+        "international_routes"
+      ]
+    },
+    "airfare": {
+      "dataset": "tfrh-tu9e",
+      "url": "https://data.transportation.gov/resource/tfrh-tu9e.json",
+      "title": "Consumer Airfare Report, Table 1a",
+      "latest": "2026-Q1",
+      "rows_fetched": 24105,
+      "used_in": [
+        "airfare_markets"
+      ]
+    },
+    "faa_cy2025_cs_enplanements": {
+      "url": "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/arp-cy2025-commercial-service-enplanements.xlsx",
+      "used_in": [
+        "airports"
+      ],
+      "latest": "CY2025"
+    },
+    "faa_cy2019_cs_enplanements": {
+      "url": "https://www.faa.gov/sites/faa.gov/files/airports/planning_capacity/passenger_allcargo_stats/passenger/cy19-commercial-service-enplanements.xlsx",
+      "used_in": [
+        "airports"
+      ],
+      "latest": "CY2019"
+    },
+    "faa_cy2025_cargo": {
+      "url": "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger/ARP-CY2025-all-cargo-airports.xlsx",
+      "used_in": [
+        "airports"
+      ],
+      "latest": "CY2025"
+    },
+    "ourairports_airports": {
+      "url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+      "used_in": [
+        "airports"
+      ],
+      "latest": "current"
+    }
+  },
+  "notes": [
+    "Current period is calendar 2025 (decision 9); r495 also has Jan-Aug 2026 for a trend line.",
+    "International T-100 counts BOTH directions (to and from the US airport) together.",
+    "r495 may leave out some foreign cargo carriers: ANC international departures are lower there than in the international table.",
+    "A carrier-route with zero passengers is treated as a cargo flight (rule of thumb; belly cargo on passenger flights counts as passenger).",
+    "International distance_mi is great-circle, from OurAirports coordinates.",
+    "The Consumer Airfare Report covers the contiguous US only (no Alaska or Hawaii), top markets only.",
+    "No delay or on-time data could be reached (BTS TranStats is blocked), so there is no congestion data."
+  ],
+  "checks": {
+    "us_passengers_2025": 978533049,
+    "airports_in_snapshot": 603,
+    "airports_100k_2025": 233,
+    "new_england_airports": 24,
+    "anc_2025_international_flights": 38809,
+    "anc_2025_long_haul_share_of_international": 0.9911,
+    "international_flights_with_distance": 0.9979
+  }
+}

@@ -48,13 +48,34 @@ Each entry: the decision, the options, what was chosen, and why.
 
 ### 7. Airports in scope
 - **Options:** A) all airports above a passenger floor. B) a fixed list (large and medium hubs).
-- **Chosen:** A) airports with **at least 100k passengers in the latest 12 months** (from r495).
+- **Chosen:** A) airports with **at least 100k passengers in CY2025** (from r495). (Was "latest 12 months"; changed by decision 9.)
 - **Why:** without a floor, tiny airports lead the ranking (HVN +1,410% from a tiny 2019 base).
+
+### 9. Time window
+- **Options:** A) calendar 2025 as the current period. B) the latest 12 months (Sep 2025–Aug 2026 in r495).
+- **Chosen:** A) CY2025 vs CY2019 (main) and CY2025 vs CY2024 (short term), plus Jan–Aug 2026 vs Jan–Aug 2025 as a "latest trend" line.
+- **Why:** "All sources cover calendar 2025 fully and it matches the FAA cross-check; fresher months are shown as a trend." (The sources end at different months: r495 Aug 2026, international T-100 Jun 2026, airfare 2026 Q1, FAA CY2025.)
+
+### 10. Snapshot format
+- **Options:** A) CSV. B) Parquet.
+- **Chosen:** A) CSV files plus `data/snapshot_info.json`.
+- **Why:** "Reviewers can open and check the data on GitHub or in Excel; size doesn't matter at this scale."
+
+### 11. Snapshot granularity
+- **Options:** A) r495 traffic per month. B) per year.
+- **Chosen:** A) monthly r495 for 2019, 2024, 2025 and Jan–Aug 2026; international routes and airfare per year.
+- **Why:** "Monthly data enables the 2026 trend and peak-month views at almost no cost."
+
+### 12. International route detail
+- **Options:** A) year × US airport × foreign airport × carrier. B) year × airport pair only.
+- **Chosen:** A) keep the carrier.
+- **Why:** "Keeping the carrier is the only way to split cargo from passenger flights, which our long-haul definition requires."
 
 ## Definitions
 
 - **Long haul:** 3,000+ statute miles, great-circle distance. Cargo and passenger flights shown separately.
 - **Growth:** 2025 vs 2019, plus 2025 vs 2024 as the short-term trend.
+- **Cargo flight (assumption):** a carrier-route with zero passengers = cargo flight. This is a rule of thumb; belly cargo on passenger flights is counted as passenger.
 - **Place names:** LA = LAX; Santa Ana = SNA.
 - **General knowledge** (e.g. SNA's passenger cap, SFO's runways and fog) is labelled as such and never mixed with data.
 

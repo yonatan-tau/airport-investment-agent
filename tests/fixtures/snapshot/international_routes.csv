@@ -1,0 +1,4 @@
+year,us_airport,foreign_airport,carrier,carriergroup,departures,passengers,seats,freight_lbs,distance_mi
+2025,AAA,LHR,XX,0,3,300,300,0,3260
+2025,BBB,HKG,5Y,1,20,0,384,90000,5073
+2025,BBB,YVR,ZZ,0,0,0,0,0,
