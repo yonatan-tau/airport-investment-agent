@@ -6,7 +6,8 @@
   growth, load factor, seat lag, fare premium). Not profit, not congestion.
 - **Model vs code:** the model understands the question and explains; the code computes every
   score, rank and number in the data table; the model is told not to calculate, and the evals
-  flag it when it does.
+  catch numbers and ratios it computes, but not every case (e.g. ordinal claims like
+  'second-largest'; see section 9).
 - **Evaluation:** 11 scenarios with code-only checks. Two fixes, each measured before and after:
   the required numbers checks went from 2 of 12 to 12 of 12, the leaked notes check from 1 of 6
   to 6 of 6.
@@ -50,22 +51,24 @@ flowchart TB
         FETCH --> SNAP[("data/ snapshot")]
     end
     subgraph ANS["Step 2: Answering a question"]
-        Q["Analyst question"] --> GEM1["Gemini<br/>understands, picks a tool"]
-        GEM1 --> TOOLS["Tools in code<br/>read the snapshot,<br/>compute every number"]
-        TOOLS --> GEM2["Gemini<br/>explains the results"]
-        GEM2 --> OUT["Answer<br/>+ key numbers table added by code"]
+        Q["Analyst question"] --> GEM["Gemini<br/>understands, picks tools, explains"]
+        TOOLS["Tools in code<br/>compute every number"] -- "result" --> GEM
+        GEM -- "call (one or more)" --> TOOLS
+        GEM --> OUT["Answer<br/>+ key numbers table added by code"]
     end
-    SNAP ~~~ Q
+    SNAP -- "data" --> TOOLS
 
     classDef ai fill:#e9d5ff,stroke:#7c3aed,stroke-width:2px,color:#1f1147
     classDef code fill:#e5e7eb,stroke:#6b7280,color:#111827
     classDef input fill:#ffffff,stroke:#9ca3af,color:#111827
-    class GEM1,GEM2 ai
+    class GEM ai
     class FETCH,SNAP,TOOLS,OUT code
     class API,Q input
 ```
 
 *Purple: the model. Grey: code.*
+
+The model can call tools several times in one answer (at most 8 steps).
 
 - `fetch_data.py` checks the snapshot before writing it (e.g. BOS/LAX/SFO/SNA/ANC vs FAA within
   2%) and fails loudly instead of saving bad data.
@@ -88,8 +91,8 @@ site instead (`r495-tyji`).
 | FAA commercial-service enplanements (xlsx) | Hub class, enplanements | CY2025 | Label and cross-check |
 | OurAirports (csv) | State, coordinates | current | Regions; great-circle distances |
 
-The score uses **CY2025 vs CY2019** because every source covers calendar 2025 fully; fresher
-months are shown as a "Jan–Aug 2026" trend, never scored (d.9).
+The score uses **CY2025 vs CY2019**: 2019 is the pre-COVID baseline; 2025 is the latest calendar
+year that every source covers in full. Fresher months are shown as a "Jan–Aug 2026" trend, never scored (d.9).
 
 How far the data got on the 4 sample questions:
 
@@ -119,7 +122,8 @@ Full definition, formulas and examples: [docs/spec.md](docs/spec.md).
    the floor, the tool returns "out of scope" and no score (d.7). Without the floor, tiny
    airports with huge percentage growth lead the ranking.
 2. **One scale.** Each part becomes a **percentile rank** (0–100) among the in-scope airports that
-   have it. Outliers can't distort the others (d.13).
+   have it. An extreme value counts as one rank: HVN's +1,413.5% gets percentile 99.1, so its size
+   doesn't stretch the scale for the others (d.13).
 3. **Average of the available parts**, equal weights. A missing part is never filled in; every
    score says **"based on N of 4 parts"** (d.14). Only P4 can be missing (fewer than 5 fare
    markets); 117 of 233 airports have it. A 3-part and a 4-part score are not strictly
@@ -156,7 +160,8 @@ growing faster than passengers (P3) holds it back.
 
 The guiding rule: **the model understands the question and explains; the code fetches the data
 and computes every score, rank and number in the data table.** The model is told not to
-calculate, and the evals flag it when it does. Rules R1–R5 are enforced in code, R6–R12 are in the prompt and
+calculate, and the evals catch numbers and ratios it computes, but not every case (e.g. ordinal
+claims like 'second-largest'; see section 9). Rules R1–R5 are enforced in code, R6–R12 are in the prompt and
 checked by the evals (spec §10).
 
 | The model (Gemini) | The code |
@@ -220,7 +225,7 @@ checked by the evals (spec §10).
 | Score **pressure, not size** (d.3, d.20) | Add size as a 5th part | Pressure is what an investment relieves; size is easy to show on its own | Small airports lead (HVN 1st, BOS 6th in New England); the agent must explain scale |
 | **Snapshot**, not live API calls (d.1) | Call the APIs during the chat | Data updates monthly; live calls add only latency and failure risk | Data is as of the fetch date; must be re-fetched |
 | **Equal weights** (d.3) | Tuned weights | No evidence for any other weighting; easy to explain | Load factor already counts twice (P2, P3) |
-| **Percentile ranks**, averaged over the available parts with "N of 4" (d.13, d.14) | Min-max rescaling; a missing part as neutral 50 | Outliers can't distort others; missing data is shown, not hidden | Loses magnitude (raw values shown alongside); half the scores use 3 parts |
+| **Percentile ranks**, averaged over the available parts with "N of 4" (d.13, d.14) | Min-max rescaling; a missing part as neutral 50 | An extreme value counts as one rank, so it doesn't stretch the scale; missing data is shown, not hidden | Loses magnitude (raw values shown alongside); half the scores use 3 parts |
 | **Gemini only**, fallback across Gemini models (d.4, d.22) | Add Groq as a second provider | Less integration for a one-day prototype | A Gemini-wide overload stops the chat |
 | **CLI only** (d.5) | A web page, voice | The core agent first; the page was polish if time allowed | No UI; voice (a bonus) not built |
 | **No LLM judge** (d.8) | A judge model grades answers | Exact, repeatable, no extra quota | Reasoning quality is read by a person, not scored |

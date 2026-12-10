@@ -226,6 +226,12 @@ Each entry: the decision, the options, what was chosen, and why.
 - **Chosen:** A. Section 1: "what the public sources we used don't include" (airport finances are public in FAA CATS, Form 5100-127, not used here; added to next steps). Coverage: New England is full for demand pressure, no terminal or gate capacity data. Section 4: 3-part and 4-part scores aren't strictly comparable (why N is shown); P4 can also mean little competition or seasonality. TL;DR and section 5: the code computes every score, rank and number in the data table; the model is told not to calculate and the evals flag it. Section 6: the assumptions section is required by the prompt, not code; checked in S1–S4 and S9, present in every eval run so far (verified in `evals/reports/`). Next steps: merge P2 and P3, or drop P3. Diagram: straight top-to-bottom, two stacked parts, no crossing lines, no evals box.
 - **Why:** "The document must not claim more than the system guarantees, and the diagram should show the real flow."
 
+### 40. More DESIGN.md fixes after review (no code changes)
+- **Context:** the section 2 diagram drew one straight line (Gemini → tools → Gemini), not the real tool loop, and didn't show where the tools get their data. The TL;DR and section 5 said the evals "flag it" when the model calculates, but ordinal claims ("second-largest") aren't checked. Two other sentences were vague (why CY2025 vs CY2019; "outliers can't distort the others").
+- **Options:** A) fix them. B) keep them.
+- **Chosen:** A. Diagram: one Gemini box with a "call (one or more)" / "result" loop to the tools, and a "data" arrow from the snapshot to the tools; of three layouts rendered, the one with the tools placed straight under the snapshot was kept (no crossings). One line under it: at most 8 steps per answer (`MAX_STEPS = 8` in `airport/agent.py`). TL;DR and section 5: the evals catch numbers and ratios the model computes, not every case. Section 3: 2019 is the pre-COVID baseline, 2025 the latest calendar year every source covers in full. Section 4 and the tradeoffs table: an extreme value counts as one rank (HVN's +1,413.5% gets percentile 99.1, scoring run 2026-12-10).
+- **Why:** "The diagram should show the real tool loop and where the data comes from, and the text must not claim more than the evals check."
+
 ## Definitions
 
 - **Long haul:** 3,000+ statute miles, great-circle distance. Cargo and passenger flights shown separately.
