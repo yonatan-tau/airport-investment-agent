@@ -17,7 +17,23 @@ from google.genai import types     # config objects + message objects
 from google.genai import errors
 
 load_dotenv()
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+
+# Decision 36: the client is created LAZILY, on the first model call, not at import.
+# genai.Client refuses an empty key, so creating it at import made every `import airport.llm`
+# (the tests, the chat banner) crash on a machine without a key. Tests replace `client` with a fake.
+client = None
+NO_KEY_FAILURE = "no API key"   # the failure generate() reports when GEMINI_API_KEY is missing
+
+
+def get_client():
+    """The Gemini client, created on first use. None if GEMINI_API_KEY is not set."""
+    global client
+    if client is None:
+        key = os.getenv("GEMINI_API_KEY")
+        if not key:
+            return None
+        client = genai.Client(api_key=key)
+    return client
 
 # Fallback order: if one model fails (overloaded, rate limit...), try the next one.
 # Decision 22: this agent explains analysis over many rules, so a Flash model comes first;
@@ -40,6 +56,7 @@ WAITED_SECONDS = 0.0
 # What the chat shows when no model answered. The failure list stays in the log.
 BUSY_MESSAGE = "The model is busy right now. Please try again in a minute."
 ERROR_MESSAGE = "Something went wrong while contacting the model. Please try again."
+NO_KEY_MESSAGE = "No Gemini API key found. Set GEMINI_API_KEY in .env, see README."
 
 
 def _call_with_retry(call, model, retry_waits, failures):
@@ -72,7 +89,10 @@ def _call_with_retry(call, model, retry_waits, failures):
 
 def failure_message(failures):
     """The text the user sees when every model failed. If ALL failures were rate limits or
-    overloads (429/503), the cause is temporary: say "busy". Anything else: a generic error."""
+    overloads (429/503), the cause is temporary: say "busy". No key: say how to set it.
+    Anything else: a generic error."""
+    if NO_KEY_FAILURE in failures:
+        return NO_KEY_MESSAGE
     if failures and all(any(f": {code}" in f for code in RETRY_CODES) for f in failures):
         return BUSY_MESSAGE
     return ERROR_MESSAGE
@@ -100,11 +120,15 @@ def generate(history, config, models=None, retry_waits=()):
                  Default (): no waiting, move on to the next model at once (the chat).
     Returns three things, so the caller can log what really happened:
       (response, model that answered, failures like ["gemini-3.5-flash-lite: 429"])
-    If all models failed: (None, None, failures); show failure_message(failures) to the user."""
+    If all models failed: (None, None, failures); show failure_message(failures) to the user.
+    No API key: (None, None, [NO_KEY_FAILURE]), no model is tried."""
+    gemini = get_client()
+    if gemini is None:
+        return None, None, [NO_KEY_FAILURE]
     failures = []
     for model in models or MODELS:
         response = _call_with_retry(
-            lambda: client.models.generate_content(model=model, contents=history, config=config),
+            lambda: gemini.models.generate_content(model=model, contents=history, config=config),
             model, retry_waits, failures)
         if response is not None:
             return response, model, failures

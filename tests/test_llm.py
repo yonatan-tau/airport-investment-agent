@@ -142,3 +142,21 @@ def test_answer_text_ignores_thoughts_and_empty_parts():
 def test_answer_text_without_candidates_uses_text():
     from types import SimpleNamespace
     assert llm.answer_text(SimpleNamespace(text="BDL scores 43.4.", candidates=None)) == ("BDL scores 43.4.", 0)
+
+
+# ---------- No API key (decision 36): the client is created lazily ----------
+
+def test_no_key_gives_the_clear_message_and_no_client(monkeypatch):
+    monkeypatch.setattr(llm, "client", None)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    response, model, failures = llm.generate([], None, models=["m1"])
+    assert (response, model, failures) == (None, None, [llm.NO_KEY_FAILURE])
+    assert llm.failure_message(failures) == llm.NO_KEY_MESSAGE
+    assert llm.client is None                      # nothing was created
+
+
+def test_client_is_created_on_first_use(monkeypatch):
+    monkeypatch.setattr(llm, "client", None)
+    monkeypatch.setenv("GEMINI_API_KEY", "dummy-not-a-real-key")
+    created = llm.get_client()                     # no network call: creating a client is local
+    assert created is not None and llm.get_client() is created

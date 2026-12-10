@@ -10,8 +10,8 @@
   the required numbers checks went from 2 of 12 to 12 of 12, the leaked notes check from 1 of 6
   to 6 of 6.
 - **What we can't measure:** delays, real capacity (gates, runways), ROI.
-- **Known gaps:** the model still sometimes computes on its own, and S9 still fails one HARD
-  check.
+- **Known gaps:** the model still sometimes computes on its own, and the HVN outlier scenario
+  still fails one HARD check.
 
 A short design document: what the agent measures, how it is built, where AI is used, and what
 it can't do. Depth lives elsewhere: every decision with its options in

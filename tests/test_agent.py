@@ -105,6 +105,16 @@ def test_ctrl_c_ends_the_chat_with_a_summary(fake_model, monkeypatch, tmp_path, 
     assert '"event": "summary"' in log_text and '"wall_seconds"' in log_text
 
 
+def test_no_key_ends_the_chat_with_the_clear_message(fake_model, tmp_path, capsys):
+    """Decision 36: without GEMINI_API_KEY the CLI shows how to set it and ends, no traceback."""
+    fake_model((None, None, [llm.NO_KEY_FAILURE]))
+    typed = iter(["Which airports in New England?", "this must not be read"])
+    chat.main(read=lambda prompt: next(typed), log_folder=tmp_path)   # must not raise
+    printed = capsys.readouterr().out
+    assert llm.NO_KEY_MESSAGE in printed and "chat summary" in printed
+    assert next(typed) == "this must not be read"   # the loop stopped after the first question
+
+
 # ---------- The key numbers table is always inserted (decision 28) ----------
 
 def test_key_table_goes_after_the_direct_answer_once(fake_model):

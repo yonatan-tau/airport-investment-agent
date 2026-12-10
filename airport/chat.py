@@ -85,7 +85,10 @@ def chat_loop(log, read=input):
         if text.strip().lower() in ("exit", "quit"):
             break
         if text.strip():
-            user_turn(history, text, log)
+            result = user_turn(history, text, log)
+            # Decision 36: without an API key no question can be answered: end the chat cleanly
+            if result["reply"] == llm.NO_KEY_MESSAGE:
+                break
 
 
 def main(read=input, log_folder=logs.LOG_DIR):

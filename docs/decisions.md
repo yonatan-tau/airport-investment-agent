@@ -198,6 +198,17 @@ Each entry: the decision, the options, what was chosen, and why.
 - **Chosen:** A. Section 7's fix #1 / fix #2 bullets stay: they explain why, which the table can't.
 - **Why:** "Reviewers skim, so the TL;DR makes it short to read without losing the evaluation story."
 
+### 35. Say in the README that the code was written with Claude Code
+- **Options:** A) say it in 2 factual lines (planned the work, made the decisions, reviewed every step; the code was written with Claude Code). B) don't mention it.
+- **Chosen:** A.
+- **Why:** "Honest, and it will come up in the interview anyway."
+
+### 36. Create the Gemini client lazily (allowed in the feature freeze)
+- **Context:** verifying the README quick start in a fresh clone without `.env`: `llm.py` created `genai.Client` at import, the client refuses an empty key, so `pytest` (3 test files) and `python -m airport.chat` crashed with a `ValueError` traceback. A setup bug, not a change to the agent's behaviour.
+- **Options:** A) fix in code: create the client on the first model call; with no key, a call fails with a clear message and the CLI ends cleanly. B) a README workaround (the placeholder `.env` from `.env.example` makes it work).
+- **Chosen:** A. `llm.get_client()` creates the client on first use; with no `GEMINI_API_KEY`, `generate` returns the failure "no API key", `failure_message` shows `NO_KEY_MESSAGE` ("Set GEMINI_API_KEY in .env, see README"), and `chat.chat_loop` ends the chat after it (summary printed, no traceback). Tests: `test_llm.py` (no key, lazy creation), `test_agent.py` (CLI ends cleanly).
+- **Why:** "A reviewer runs pytest first; a setup error is a bad first impression."
+
 ## Definitions
 
 - **Long haul:** 3,000+ statute miles, great-circle distance. Cargo and passenger flights shown separately.
