@@ -155,6 +155,7 @@ Each entry: the decision, the options, what was chosen, and why.
 - **Options:** A) a stricter prompt rule listing the required numbers (soft). B) the tools return a ready `key_table` (markdown) and the code puts it in the answer (hard).
 - **Chosen:** B, with the table ALWAYS inserted by `chat.insert_key_tables` after the direct answer; the prompt tells the model not to write its own numbers table. Only `get_airport_score`, `compare_airports` and `long_haul_share` have one; `rank_airports` keeps the model's table (S1 already passed).
 - **Why:** "Detecting 'the model left it out' is fragile; if the model pastes an edited table, we'd get two different tables. Always-insert is simpler and can't duplicate."
+- **Keep criteria (set in the Task 7 plan before the before-run; recorded here afterwards):** keep only if (1) the 4 targeted checks (S2 passengers, S2 departures, S4 traffic and part values, S3 67,302) pass 12/12 in the after runs and fewer passed before; (2) the all-11 run has no new HARD failure (S9 "average" known, not counted); (3) no SOFT check that passed in the baseline fails because of the fix; (4) read one S2 and one S4 transcript to check the table placement.
 - **Result:** "after fix 1" (3 runs of S2, S3, S4): 12 of 12; HARD violations 8 → 0. "after fix 1 all" (all 11 once): 1 HARD violation (S9 "average", known, not related) vs 4 in the baseline. The new SOFT fails (S1 "tiny base", S2 "not congestion", S3 "rule of thumb") are wording the check patterns miss ("very small CY2019 base", "rather than physical airfield congestion", "rule-of-thumb"); the content is there.
 - **Limit seen:** when the model leaks its own reasoning into a reply ("Let's carefully construct the answer..."; seen in follow-up turns before this fix too), the table is inserted after that first paragraph, and once the model wrote "Key Table: (tool output will insert it right here)" (S6 turn 2, "after fix 1 all").
 
@@ -181,6 +182,16 @@ Each entry: the decision, the options, what was chosen, and why.
 - **Chosen:** A, and the SFO transcript is kept as it is.
 - **Why (user):** the tests check the matcher, not the latest demo; the SFO transcript honestly shows a soft miss that the evals catch, and the README/DESIGN will say so.
 - **Also (logging only, no change to the agent):** `PRICES_PER_1M_USD` now prices gemini-3.5-flash at $1.50 in / $9.00 out per 1M (paid tier, ai.google.dev/pricing); the cost line says "paid-tier list prices", not "free tier".
+
+### 32. Design document length
+- **Options:** A) a short DESIGN.md (2–3 pages) that links to docs/decisions.md, docs/spec.md, docs/scenarios.md and evals/reports/ for depth. B) a comprehensive document that repeats the details.
+- **Chosen:** A) short, with links.
+- **Why:** "The assignment asks for a short document and values clarity over completeness."
+
+### 33. Trim DESIGN.md
+- **Options:** A) a light trim of sections 2 and 6 (drop the component table; 4 bullets in section 6 without repeating section 5). B) keep it as is.
+- **Chosen:** A.
+- **Why:** "The assignment asks for a short document."
 
 ## Definitions
 
