@@ -1,0 +1,66 @@
+# Decisions
+
+Each entry: the decision, the options, what was chosen, and why.
+
+## Decided
+
+### 4. Model provider
+- **Options:** A) Gemini only, with fallback across Gemini models. B) Groq (fast open models) instead of or alongside Gemini.
+- **Chosen:** A) Gemini only, falling back across several Gemini models.
+- **Why:** "For a one-day prototype the extra integration isn't worth it; I accept the risk of Gemini-wide overloads I saw in testing. Groq is the first upgrade if time allows."
+
+### 5. Chat interface
+- **Options:** A) CLI only. B) CLI first, then a thin web page.
+- **Chosen:** B) CLI first; a thin Streamlit page at the end, only if the core is done. No voice.
+- **Why:** the CLI reuses proven code and gets a working agent early. The web page is polish and comes only after the core works.
+
+### 6. Submission format
+- **Options:** A) a zip uploaded to Ashby, plus a GitHub link and transcripts. B) only a GitHub link.
+- **Chosen:** A) a zip uploaded to Ashby, a GitHub link in the notes, and 2–3 real chat transcripts.
+- **Why:** the form asks for file uploads. The transcripts show the agent working without needing an API key.
+
+### 8. Evals
+- **Options:** A) about 10 scenarios, code checks only. B) the full reference harness with an LLM judge.
+- **Chosen:** A) about 10 scenarios, code checks only, no judge.
+- **Why:** this covers the 4 example questions and their follow-ups without spending hours or model quota on a judge.
+
+### 1. Data access
+- **Options:** A) live API calls during the chat. B) a script calls the public APIs and saves a snapshot; the agent reads the snapshot.
+- **Chosen:** B) `scripts/fetch_data.py` (built later) calls the public APIs and saves a snapshot; the agent reads only the snapshot.
+- **Why:** the data updates monthly, so live calls during the chat add nothing new, only latency and failure risk (we saw a connection reset during the data check).
+
+### 2. Main dataset
+- **Options:** A) domestic T-100 + On-Time from BTS TranStats. B) `r495-tyji` (T-100 by origin airport, via the Socrata API) as the backbone, plus supporting sources.
+- **Chosen:** B) `r495-tyji` (domestic + total T-100 by origin airport, API) as the backbone, plus international T-100 (API), the Consumer Airfare Report (API), the FAA enplanement files and OurAirports.
+- **Why:** TranStats is blocked from my network and from a mobile hotspot (probably blocked outside the US; a hypothesis, not verified). So there is no delay/on-time data. See docs/data_check.md.
+
+### 3. Score
+- **Options:** A) one composite score with fixed weights and every part shown. B) separate metrics only, no composite.
+- **Chosen:** A) one composite **"Capacity Pressure Score"** with **equal weights**, each part shown separately. The parts:
+  - passenger growth vs 2019
+  - load factor
+  - seats growing slower than passengers
+  - fare premium vs distance (where available)
+- Size is a filter, not part of the score.
+- Comparisons return the full score **and** all its parts side by side.
+- There is **no separate "congestion score"**. Flights and passengers measure size, not congestion; real congestion needs capacity or delay data, which we don't have. The agent must say that it measures **demand pressure, not congestion**.
+- **Why:** "Weights let the code do the ranking, as the assignment requires."
+
+### 7. Airports in scope
+- **Options:** A) all airports above a passenger floor. B) a fixed list (large and medium hubs).
+- **Chosen:** A) airports with **at least 100k passengers in the latest 12 months** (from r495).
+- **Why:** without a floor, tiny airports lead the ranking (HVN +1,410% from a tiny 2019 base).
+
+## Definitions
+
+- **Long haul:** 3,000+ statute miles, great-circle distance. Cargo and passenger flights shown separately.
+- **Growth:** 2025 vs 2019, plus 2025 vs 2024 as the short-term trend.
+- **Place names:** LA = LAX; Santa Ana = SNA.
+- **General knowledge** (e.g. SNA's passenger cap, SFO's runways and fog) is labelled as such and never mixed with data.
+
+## Stretch goals (only if time is left, in this order)
+
+1. Groq fallback
+2. Streamlit page
+3. OPSNET delays
+4. Voice

@@ -1,0 +1,59 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code when working with code in this repository.
+
+## Project purpose
+
+Take-home assignment (24 hours) for Wonderful: an Airport Investment Intelligence Agent for a
+firm that invests in US airport modernization. Analysts chat with it to find airports where
+renovation/expansion is most promising, based on growth in flights and passengers. It ranks and
+compares airports with a deterministic score computed in code, explains its reasoning, supports
+follow-up questions, and states assumptions, uncertainty and scope. Instructions:
+docs/assignment.md. Decisions: docs/decisions.md. Data sources: docs/data_check.md.
+Built by hand with **no agent frameworks**, so every part can be explained in the presentation:
+don't introduce LangChain/ADK/etc.; prefer plain, readable Python with explanatory comments.
+Reference projects (read-only; never modify them): ..\medipoint-agent and ..\selent-support-agent.
+
+Current state: project setup done. Data check finished (docs/data_check.md, scripts in `scripts/`, downloads in `data/raw/`, gitignored). All decisions recorded (docs/decisions.md). `airport/llm.py` and `airport/logs.py` adapted from medipoint, with tests. Not built yet: `scripts/fetch_data.py` (snapshot), data loader, scoring, tools, agent loop, CLI, evals, README, DESIGN.md.
+
+## Working rules
+
+- The user is learning. Before changing code, explain the plan in plain language; after, summarize what changed and why.
+- For changes that touch more than one file, propose a plan and wait for approval. Work in small steps.
+- Start every plan with a summary of at most 5 bullets in plain English, then the details.
+- For every significant decision, present 2 options with their trade-off and a recommendation, and let the user decide. Record the decision and the user's one-line reason in docs/decisions.md.
+- After each task, end with what was built and why in 2 lines, and wait for the user before starting the next task.
+- Every number in the README, DESIGN.md or the demo script must come from a real run; name the run.
+- Never read, print or log .env or any secret, and never hardcode API keys.
+- Before any commit: run the relevant code, show git diff, and ask before committing. Never push without asking.
+- Stage files by name, never git add .
+- Work directly on main unless asked to create a branch.
+- On PowerShell, write the commit message to a file and use `git commit -F <file>`: quotes inside `-m` break.
+- Environment: Windows and PowerShell; use the project venv (.venv\Scripts\python).
+
+## Commands
+
+```
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env   # then set the API key
+```
+
+- Code tests (no model calls): `python -m pytest tests -v` (use `python -m pytest`, not bare `pytest`).
+- Dependencies are **pinned to exact versions** in `requirements.txt`. When upgrading, change the pin on purpose and re-test.
+
+## Architecture
+
+The guiding principle: **the model understands the question and explains; the code fetches the
+data and computes every score and ranking.** The model never does arithmetic and only uses
+numbers returned by tools.
+
+| File | Role |
+|---|---|
+| `airport/llm.py` | **The only file that imports `google.genai`.** Chat-model fallback (`MODELS`), `generate(history, config, models, retry_waits)` (chat: no waits, next model; evals: one model, wait and retry on 429/503, waits added to `WAITED_SECONDS`; network errors count as failures, never crash), `failure_message(failures)` (`BUSY_MESSAGE` when every failure was 429/503, else `ERROR_MESSAGE`), `make_config`, message helpers. Adapted from medipoint without `embed`/`judge`. |
+| `airport/logs.py` | `ChatLog(folder)`: one JSON-lines file per chat in `logs/` (gitignored), events `user_message`, `agent_message`, `model_call`, `tool_call`, `error`, `summary`; `summary()` / `write_summary()` with an estimated cost (`PRICES_PER_1M_USD`, `CHATS_PER_DAY`). No masking: there is no personal data. |
+| `scripts/check_*.py`, `socrata_query.py`, `peek_excel.py`, `sanity_numbers.py` | The data-check scripts (docs/data_check.md). Not used by the agent. |
+| `tests/` | Pytest code checks, no model calls: `test_llm.py` (fake client: fallback, retries, busy message), `test_logs.py`. |
+
+- Anything that calls the model belongs in `llm.py`.
