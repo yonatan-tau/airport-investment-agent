@@ -134,6 +134,22 @@ Each entry: the decision, the options, what was chosen, and why.
 - **Chosen:** A) fixed sections (in the system prompt, `airport/agent.py`).
 - **Why:** "A fixed shape guarantees that assumptions and general knowledge are always stated, as the assignment requires."
 
+### 25. How strict the eval's number matcher is
+- **Options:** A) a number in the answer counts as "from the tools" if some tool value, rounded to the precision the answer shows, equals it (21.1M or 21M for 21,143,295; 82% for 82.3); signs ignored, years and bare integers 0–10 ignored, ratio phrases ("seven times", "twice", "3x") always flagged. B) within ±1% of any tool value.
+- **Chosen:** A) rounding to the precision shown (`evals/numbers.py`). Required numbers are stricter: shown at the scenario's precision, or a short form with 3+ significant digits ("21.1M", not "21M").
+- **Why:** "Exact and explainable; a formatting false alarm is fixed in the matcher, not in the prompt." (B lets near-miss computed numbers through when a ranking result holds ~100 numbers.)
+
+### 26. Runs per scenario
+- **Options:** A) 1 run of all 11 scenarios now as the baseline (≈25 model calls), later `--runs 3 --only <failing>` after a fix. B) 3 runs of all 11 now (≈75 calls).
+- **Chosen:** A) 1 run now.
+- **Why:** "Saves the free-tier quota for re-measuring after prompt fixes." (One run can't tell a flaky pass from a stable one: re-run the failing scenarios 3 times later.)
+
+### 27. Quota for the evals
+- **Context:** the first eval run on 2026-12-10 measured 4 of 11 chats; the other 7 got 429 errors on gemini-3.5-flash after about 21 model calls that day (demo run + evals), so one full pass (≈25–30 calls) didn't fit in the free tier. That partial report was deleted.
+- **Options:** A) wait for the free-tier quota to reset and finish on gemini-3.5-flash, possibly over two days. B) run all 11 now on gemini-3.6-flash, the chat's fallback model, which has its own quota. C) turn on billing for the Gemini API key (paid tier) and keep gemini-3.5-flash.
+- **Chosen:** C) paid tier, evals on gemini-3.5-flash.
+- **Why:** "Free-tier quota is too small for even one full eval pass." The paid tier also leaves quota to re-measure the fixes, on the model that answers first.
+
 ## Definitions
 
 - **Long haul:** 3,000+ statute miles, great-circle distance. Cargo and passenger flights shown separately.

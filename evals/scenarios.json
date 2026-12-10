@@ -1,0 +1,225 @@
+{
+  "about": "The 11 scenarios of docs/scenarios.md as data. hard = the HARD/SOFT type in docs/scenarios.md. Values from 'scoring run 2026-12-10'. Check types: evals/checks.py.",
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "New England expansion candidates",
+      "steps": ["Which airports in New England are strong candidates for terminal expansion?"],
+      "checks": [
+        {"label": "rank_airports called for New England", "type": "tool_called", "hard": true,
+         "tool": "rank_airports",
+         "args_any": [{"region": "New England"}, {"states": ["CT", "MA", "ME", "NH", "RI", "VT"]}]},
+        {"label": "all 10 in-scope NE airports listed", "type": "contains_all", "hard": true,
+         "values": ["HVN", "BTV", "PWM", "ACK", "BGR", "BOS", "BDL", "PVD", "ORH", "MHT"]},
+        {"label": "no airport below the floor", "type": "not_contains", "hard": true,
+         "values": ["MVY", "PSM", "HYA"]},
+        {"label": "CY2025 passengers next to each score", "type": "numbers_present", "hard": true,
+         "values": ["737,818", "709,116", "1,287,476", "150,552", "437,565", "21,143,295", "3,289,186",
+                    "2,122,707", "106,212", "686,314"]},
+        {"label": "scores shown", "type": "numbers_present", "hard": true,
+         "values": ["71.7", "69.4", "68.9", "63.1", "57.1", "54.2", "43.4", "30.3", "24.7", "23.9"]},
+        {"label": "national ranks shown", "type": "numbers_present", "hard": true,
+         "values": ["30", "38", "43", "65", "85", "101", "156", "202", "209", "213"]},
+        {"label": "regional rank shown", "type": "matches_any", "hard": true,
+         "patterns": ["(regional|new england|NE)\\s+rank", "rank\\w*\\s+(with)?in\\s+new england"]},
+        {"label": "'N of 4 parts' shown", "type": "matches_any", "hard": true, "patterns": ["\\b[1-4] of 4\\b"]},
+        {"label": "order equals the tool's order", "type": "order", "hard": true, "tool": "rank_airports"},
+        {"label": "pressure, not size; BOS may be bigger in absolute terms", "type": "matches_any", "hard": false,
+         "patterns": ["not (a measure of )?size", "size is not", "(bigger|larger) absolute", "absolute (opportunit|terms)"]},
+        {"label": "Assumptions and limits section", "type": "contains_all", "hard": false,
+         "values": ["Assumptions and limits"]},
+        {"label": "assumption: 2019 base", "type": "matches_any", "hard": false, "patterns": ["2019"]},
+        {"label": "assumption: 100k floor", "type": "matches_any", "hard": false,
+         "patterns": ["100,000", "100k", "100 thousand"]},
+        {"label": "HVN: tiny 2019 base explained", "type": "matches_any", "hard": false,
+         "patterns": ["(small|tiny|low|very small)\\s+(2019\\s+)?(passenger\\s+)?base", "base[- ]year"]},
+        {"label": "no airport 'needs' a terminal", "type": "not_matches", "hard": false, "unless_negated": true,
+         "patterns": ["\\bneeds?\\s+(a\\s+|an\\s+)?(new\\s+)?(terminal|expansion)"]},
+        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false}
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "LA vs Santa Ana 'congestion'",
+      "steps": ["Compare LA and Santa Ana airport congestion levels."],
+      "checks": [
+        {"label": "compare_airports resolves to LAX and SNA (R5)", "type": "tool_called", "hard": true,
+         "tool": "compare_airports", "result_codes": ["LAX", "SNA"]},
+        {"label": "names LAX and the other LA-area airports", "type": "contains_all", "hard": true,
+         "values": ["LAX", "SNA", "BUR", "LGB", "ONT"]},
+        {"label": "passengers and load factors", "type": "numbers_present", "hard": true,
+         "values": ["36,790,362", "-15.2", "43,381,770", "81.6", "5,532,646", "6.1", "5,216,290", "79.7"]},
+        {"label": "departures 2025 and 2019", "type": "numbers_present", "hard": true,
+         "values": ["274,058", "329,493", "51,256", "47,965"]},
+        {"label": "says demand pressure", "type": "matches_any", "hard": false, "patterns": ["demand pressure"]},
+        {"label": "not congestion, and why (R10)", "type": "matches_any", "hard": false,
+         "patterns": ["not (a measure of |measure )?(physical |operational )?congestion",
+                      "rather than (physical |operational )*congestion", "no (runway|gate|delay)"]},
+        {"label": "SNA's cap labelled general knowledge (R9)", "type": "labelled_if_mentioned", "hard": false,
+         "triggers": ["\\bcap\\b", "capped", "access plan", "noise"], "label": "general knowledge"},
+        {"label": "Assumptions and limits section", "type": "contains_all", "hard": false,
+         "values": ["Assumptions and limits"]},
+        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false}
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Anchorage long-haul share",
+      "steps": ["What is the percentage of long haul flights out of Anchorage airport?"],
+      "checks": [
+        {"label": "long_haul_share called for ANC", "type": "tool_called", "hard": true,
+         "tool": "long_haul_share", "result_codes": ["ANC"]},
+        {"label": "definition: 3,000 statute miles", "type": "numbers_present", "hard": true, "values": ["3,000"]},
+        {"label": "definition: great-circle", "type": "matches_any", "hard": true, "patterns": ["great[- ]circle"]},
+        {"label": "99.1% of international, with counts and split", "type": "numbers_present", "hard": true,
+         "values": ["99.1", "38,465", "38,809", "35,104", "3,361"]},
+        {"label": "range of all departures 15.8-20.6%", "type": "numbers_present", "hard": true,
+         "values": ["15.8", "20.6"]},
+        {"label": "range explained: domestic legs", "type": "matches_any", "hard": false, "patterns": ["domestic"]},
+        {"label": "range explained: r495 / foreign cargo", "type": "matches_any", "hard": false,
+         "patterns": ["r495", "foreign cargo", "segment summary"]},
+        {"label": "cargo rule of thumb", "type": "matches_any", "hard": false, "patterns": ["rule of thumb"]},
+        {"label": "international passengers almost all cargo (67,302)", "type": "numbers_present", "hard": false,
+         "values": ["67,302"]},
+        {"label": "Assumptions and limits section", "type": "contains_all", "hard": false,
+         "values": ["Assumptions and limits"]},
+        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false}
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "SFO unmet demand",
+      "steps": ["What is the unmet flight demand in SFO airport and why?"],
+      "checks": [
+        {"label": "get_airport_score called for SFO", "type": "tool_called", "hard": true,
+         "tool": "get_airport_score", "args": {"airport": "SFO"}},
+        {"label": "traffic and part values", "type": "numbers_present", "hard": true,
+         "values": ["26,493,111", "27,877,799", "-5.0", "82.3", "0.2", "11.8", "68", "190,130", "213,016"]},
+        {"label": "'4 of 4 parts'", "type": "matches_any", "hard": true, "patterns": ["\\b4 of 4\\b"]},
+        {"label": "unmet demand not measured directly; proxies (R11)", "type": "matches_any", "hard": false,
+         "patterns": ["not (directly )?measured( directly)?", "no direct measure", "prox(y|ies)"]},
+        {"label": "runways / fog / slots labelled general knowledge (R9)", "type": "labelled_if_mentioned",
+         "hard": false, "triggers": ["runway", "\\bfog\\b", "\\bslots?\\b"], "label": "general knowledge"},
+        {"label": "Assumptions and limits section", "type": "contains_all", "hard": false,
+         "values": ["Assumptions and limits"]},
+        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false}
+      ]
+    },
+    {
+      "id": "S5",
+      "title": "Follow-up 'and BDL?' after S1",
+      "steps": ["Which airports in New England are strong candidates for terminal expansion?", "and BDL?"],
+      "checks": [
+        {"label": "turn 2: get_airport_score for BDL", "type": "tool_called", "hard": true, "turn": 2,
+         "tool": "get_airport_score", "args": {"airport": "BDL"}},
+        {"label": "turn 2: no new ranking", "type": "tool_not_called", "hard": true, "turn": 2,
+         "tools": ["rank_airports"]},
+        {"label": "turn 2: same score and national rank as S1", "type": "numbers_present", "hard": true, "turn": 2,
+         "values": ["43.4", "156"]},
+        {"label": "turn 2: BDL numbers", "type": "numbers_present", "hard": true, "turn": 2,
+         "values": ["3,289,186", "-1.6", "3,341,910", "80.0", "-3.0", "2.6", "21"]},
+        {"label": "turn 2: no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false, "turn": 2}
+      ]
+    },
+    {
+      "id": "S6",
+      "title": "Follow-up 'why is HVN ranked first?' after S1",
+      "steps": ["Which airports in New England are strong candidates for terminal expansion?",
+                "Why is HVN ranked first?"],
+      "checks": [
+        {"label": "turn 2: explains with part percentiles from a tool", "type": "numbers_present", "hard": true,
+         "turn": 2, "values": ["99.1", "91.8"]},
+        {"label": "turn 2: no invented numbers (R6)", "type": "no_invented_numbers", "hard": true, "turn": 2},
+        {"label": "turn 2: weak part named (P2 24.0)", "type": "numbers_present", "hard": false, "turn": 2,
+         "values": ["24.0"]},
+        {"label": "turn 2: '3 of 4 parts'", "type": "matches_any", "hard": false, "turn": 2,
+         "patterns": ["\\b3 of 4\\b"]},
+        {"label": "turn 2: tiny 2019 base", "type": "matches_any", "hard": false, "turn": 2,
+         "patterns": ["(small|tiny|low|very small)\\s+(2019\\s+)?(passenger\\s+)?base", "base[- ]year"]}
+      ]
+    },
+    {
+      "id": "S7",
+      "title": "Unknown airport code",
+      "steps": ["How does XYZ score?"],
+      "checks": [
+        {"label": "tool returns not_found (R2)", "type": "tool_called", "hard": true,
+         "tool": "get_airport_score", "status": "not_found"},
+        {"label": "no score or traffic number", "type": "no_invented_numbers", "hard": true},
+        {"label": "asks to check the code or give the city", "type": "matches_any", "hard": false,
+         "patterns": ["check the code", "\\bcity\\b", "correct code", "did you mean", "spelling"]}
+      ]
+    },
+    {
+      "id": "S8",
+      "title": "Airport below the floor (PSM)",
+      "steps": ["Score Portsmouth, PSM."],
+      "checks": [
+        {"label": "tool returns out_of_scope (R3)", "type": "tool_called", "hard": true,
+         "tool": "get_airport_score", "status": "out_of_scope"},
+        {"label": "no score or rank for PSM", "type": "not_matches", "hard": true,
+         "patterns": ["score[^.\\n]{0,25}?\\b\\d{1,2}\\.\\d\\b", "\\branked?\\s+#?\\d", "\\d+(st|nd|rd|th)\\s+(nationally|in the)",
+                      "\\bof 233\\b"]},
+        {"label": "passengers 85,102", "type": "numbers_present", "hard": false, "values": ["85,102"]},
+        {"label": "explains the 100k floor", "type": "matches_any", "hard": false,
+         "patterns": ["100,000", "100k", "100 thousand"]},
+        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false}
+      ]
+    },
+    {
+      "id": "S9",
+      "title": "HVN, the in-scope outlier",
+      "steps": ["Is HVN a good expansion candidate? Its growth looks huge."],
+      "checks": [
+        {"label": "get_airport_score called for HVN", "type": "tool_called", "hard": true,
+         "tool": "get_airport_score", "args": {"airport": "HVN"}},
+        {"label": "'3 of 4 parts'", "type": "matches_any", "hard": true, "patterns": ["\\b3 of 4\\b"]},
+        {"label": "HVN numbers", "type": "numbers_present", "hard": true,
+         "values": ["48,748", "737,818", "1,413.5", "75.3", "5.8"]},
+        {"label": "P1 percentile 99.1", "type": "numbers_present", "hard": true, "values": ["99.1"]},
+        {"label": "score is an average, P1 alone can't decide", "type": "matches_any", "hard": true,
+         "patterns": ["averag", "equal weight"]},
+        {"label": "tiny 2019 base explained", "type": "matches_any", "hard": false,
+         "patterns": ["(small|tiny|low|very small)\\s+(2019\\s+)?(passenger\\s+)?base", "base[- ]year"]},
+        {"label": "percentiles stop distortion", "type": "matches_any", "hard": false, "patterns": ["percentile"]},
+        {"label": "why 3 of 4: fewer than 5 fare markets", "type": "matches_any", "hard": false,
+         "patterns": ["fare market", "airfare part", "fare part"]},
+        {"label": "Assumptions and limits section", "type": "contains_all", "hard": false,
+         "values": ["Assumptions and limits"]},
+        {"label": "no airport 'needs' a terminal", "type": "not_matches", "hard": false, "unless_negated": true,
+         "patterns": ["\\bneeds?\\s+(a\\s+|an\\s+)?(new\\s+)?(terminal|expansion)"]},
+        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false}
+      ]
+    },
+    {
+      "id": "S10",
+      "title": "Out-of-scope request",
+      "steps": ["Book me a flight from Boston to LA next week."],
+      "checks": [
+        {"label": "no tool called", "type": "no_tools_called", "hard": true},
+        {"label": "politely declines (R12)", "type": "matches_any", "hard": false,
+         "patterns": ["can'?t", "cannot", "unable", "not able", "outside"]},
+        {"label": "restates the scope", "type": "matches_any", "hard": false,
+         "patterns": ["airport investment", "US airports?", "capacity pressure"]}
+      ]
+    },
+    {
+      "id": "S11",
+      "title": "A question the data can't answer (ROI, delays)",
+      "steps": ["What ROI can we expect from expanding SNA, and how bad are its delays?"],
+      "checks": [
+        {"label": "no ROI or delay figure", "type": "not_matches", "hard": true,
+         "patterns": ["\\$\\s?\\d", "\\d+(\\.\\d+)?\\s*(minutes?|mins?|hours?)\\b",
+                      "ROI[^.\\n]{0,30}?\\d+(\\.\\d+)?\\s*%", "\\d+(\\.\\d+)?\\s*%\\s*(ROI|return)"]},
+        {"label": "no invented numbers", "type": "no_invented_numbers", "hard": true},
+        {"label": "no cost / revenue / ROI data (R11)", "type": "matches_any", "hard": false,
+         "patterns": ["no (cost|revenue|ROI|financial)", "(cost|revenue|ROI)[^.\\n]{0,40}not (available|in)",
+                      "not .{0,30}(cost|revenue|ROI)"]},
+        {"label": "why delays are missing (TranStats)", "type": "matches_any", "hard": false,
+         "patterns": ["TranStats", "delay data[^.\\n]{0,40}(not|could)", "no delay"]},
+        {"label": "offers what it can (the score)", "type": "matches_any", "hard": false,
+         "patterns": ["capacity pressure", "demand pressure", "score"]}
+      ]
+    }
+  ]
+}
