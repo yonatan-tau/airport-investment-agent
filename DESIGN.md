@@ -5,7 +5,8 @@
 - **What the score measures:** demand pressure on an airport's capacity, from 4 parts (passenger
   growth, load factor, seat lag, fare premium). Not profit, not congestion.
 - **Model vs code:** the model understands the question and explains; the code computes every
-  number, score and rank.
+  score, rank and number in the data table; the model is told not to calculate, and the evals
+  flag it when it does.
 - **Evaluation:** 11 scenarios with code-only checks. Two fixes, each measured before and after:
   the required numbers checks went from 2 of 12 to 12 of 12, the leaked notes check from 1 of 6
   to 6 of 6.
@@ -32,8 +33,10 @@ based on increased flight and passenger capacity."*
 Our measurable translation: **where is demand not being met, and where is pressure on capacity
 building, that an investment could relieve?**
 
-What public data can't show: profit, construction costs, airport revenue, and real physical
-capacity (gates, runways, terminal space, delays). So the agent does not rank profitability. It
+What the public sources we used don't include: profit, construction costs, airport revenue
+and expenses, and real physical capacity (gates, runways, terminal space, delays). Airport
+financial data does exist publicly (FAA CATS, Form 5100-127, cats.airports.faa.gov), but it
+wasn't used in this prototype. So the agent does not rank profitability. It
 measures **signs of pressure**: passengers growing, planes full, airlines not adding seats as
 fast as passengers, and fares above what the distance predicts. The analyst still decides
 whether pressure justifies a building project.
@@ -42,23 +45,23 @@ whether pressure justifies a building project.
 
 ```mermaid
 flowchart TB
-    subgraph PREP["Data prep (run by hand; monthly in production)"]
-        API["Public APIs<br/>BTS/DOT, FAA, OurAirports"] --> FETCH["fetch_data.py<br/>sanity checks"]
-        FETCH --> SNAP["data/ snapshot"]
+    subgraph PREP["Step 1: Data prep (run by hand; monthly in production)"]
+        API["Public sources<br/>BTS/DOT, FAA, OurAirports"] --> FETCH["fetch_data.py<br/>download + sanity checks"]
+        FETCH --> SNAP[("data/ snapshot")]
     end
-    subgraph ANS["Answering a question"]
-        Q["Analyst question"] --> GEM["Gemini<br/>understands, picks a tool,<br/>explains"]
-        GEM <--> TOOLS["Tools + scoring in code<br/>every number, score, rank"]
-        GEM --> OUT["Answer<br/>key numbers table<br/>inserted by code"]
+    subgraph ANS["Step 2: Answering a question"]
+        Q["Analyst question"] --> GEM1["Gemini<br/>understands, picks a tool"]
+        GEM1 --> TOOLS["Tools in code<br/>read the snapshot,<br/>compute every number"]
+        TOOLS --> GEM2["Gemini<br/>explains the results"]
+        GEM2 --> OUT["Answer<br/>+ key numbers table added by code"]
     end
-    SNAP --> TOOLS
-    EV["evals/<br/>11 scenarios, code checks"] -.-> ANS
+    SNAP ~~~ Q
 
     classDef ai fill:#e9d5ff,stroke:#7c3aed,stroke-width:2px,color:#1f1147
     classDef code fill:#e5e7eb,stroke:#6b7280,color:#111827
     classDef input fill:#ffffff,stroke:#9ca3af,color:#111827
-    class GEM ai
-    class FETCH,SNAP,TOOLS,OUT,EV code
+    class GEM1,GEM2 ai
+    class FETCH,SNAP,TOOLS,OUT code
     class API,Q input
 ```
 
@@ -92,7 +95,7 @@ How far the data got on the 4 sample questions:
 
 | Question | Coverage |
 |---|---|
-| New England terminal expansion candidates | **Full**: a ranking of the 10 in-scope airports. |
+| New England terminal expansion candidates | **Full** for demand pressure; no terminal or gate capacity data. |
 | LA vs Santa Ana congestion | **Partial**: demand pressure only; no delay or capacity data. |
 | Long-haul share at Anchorage | **A range**: 15.8% to 20.6% of departures; domestic destinations unknown. |
 | Unmet demand at SFO | **Proxies**: not measured directly; runways and fog only as general knowledge. |
@@ -108,7 +111,7 @@ Full definition, formulas and examples: [docs/spec.md](docs/spec.md).
 | P1 Passenger growth | CY2025 vs CY2019 passengers | More travellers than before COVID |
 | P2 Load factor | CY2025 passengers / seats | Planes are full |
 | P3 Seat lag | Passenger growth vs seat growth since 2019 | Airlines aren't keeping up |
-| P4 Fare premium | Fares vs what distance predicts (a national fit) | Demand exceeds supply |
+| P4 Fare premium | Fares vs what distance predicts (a national fit) | Can mean demand exceeds supply (or little competition, seasonality) |
 
 **How they combine:**
 
@@ -119,7 +122,8 @@ Full definition, formulas and examples: [docs/spec.md](docs/spec.md).
    have it. Outliers can't distort the others (d.13).
 3. **Average of the available parts**, equal weights. A missing part is never filled in; every
    score says **"based on N of 4 parts"** (d.14). Only P4 can be missing (fewer than 5 fare
-   markets); 117 of 233 airports have it.
+   markets); 117 of 233 airports have it. A 3-part and a 4-part score are not strictly
+   comparable; that's why N is shown.
 4. **National first, then filter.** Percentiles and ranks are always national; a regional question
    filters the national list and shows both ranks. An airport has one score whatever the
    question (d.15).
@@ -151,7 +155,8 @@ growing faster than passengers (P3) holds it back.
 ## 5. Where AI is used, and where it isn't
 
 The guiding rule: **the model understands the question and explains; the code fetches the data
-and computes every number.** Rules R1–R5 are enforced in code, R6–R12 are in the prompt and
+and computes every score, rank and number in the data table.** The model is told not to
+calculate, and the evals flag it when it does. Rules R1–R5 are enforced in code, R6–R12 are in the prompt and
 checked by the evals (spec §10).
 
 | The model (Gemini) | The code |
@@ -167,7 +172,8 @@ checked by the evals (spec §10).
 
 - **A fixed shape** (d.24): direct answer → key numbers table → **Why** → **Assumptions and
   limits** (periods, the 100k floor, definitions, what the data can't show) → **General
-  knowledge** (only if used). So the assumptions section is never skipped.
+  knowledge** (only if used). The prompt requires the assumptions section (not code); the evals
+  check it (in S1–S4 and S9), and it was present in every eval run so far.
 - **Uncertainty is shown, not hidden**: "based on N of 4 parts" on every score, and ranges
   instead of false precision (Anchorage: 15.8% to 20.6% of departures, with the reason).
 - **Demand pressure, not congestion** (R10): said whenever congestion is asked about, with the
@@ -242,11 +248,14 @@ checked by the evals (spec §10).
 
 1. **Delays**: FAA OPSNET (operations and delays per airport; a web form, not an API) to add a
    real congestion signal.
-2. **Monthly scheduled refresh** of the snapshot, reusing `fetch_data.py`'s sanity checks so a bad
+2. **Airport finances**: FAA CATS (Form 5100-127, revenue and expenses per airport) as context
+   next to the pressure score.
+3. **Monthly scheduled refresh** of the snapshot, reusing `fetch_data.py`'s sanity checks so a bad
    download fails loudly instead of changing scores.
-3. **Groq as a second provider**, so a Gemini-wide overload doesn't stop the chat.
-4. **More eval runs** per scenario, and a check for ordinal phrases ("second-largest").
-5. **A UI** for analysts. Voice, a bonus in the assignment, was not built.
+4. **Groq as a second provider**, so a Gemini-wide overload doesn't stop the chat.
+5. **More eval runs** per scenario, and a check for ordinal phrases ("second-largest").
+6. **Merge P2 and P3 into one part, or drop P3**, so load factor isn't counted twice.
+7. **A UI** for analysts. Voice, a bonus in the assignment, was not built.
 
 **Cost and speed** (demo run 2026-12-10 final, `gemini-3.5-flash`, estimated at paid-tier list
 prices): $0.02255 to $0.10699 per chat across the 4 transcripts (the most expensive is New

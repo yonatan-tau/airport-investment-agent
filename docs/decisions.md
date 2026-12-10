@@ -220,6 +220,12 @@ Each entry: the decision, the options, what was chosen, and why.
 - **Chosen:** A.
 - **Why:** "It's the first visual a reviewer sees and should show 'the model explains, the code computes'."
 
+### 39. DESIGN.md fixes after review (no code changes)
+- **Context:** reviewing DESIGN.md found claims stronger than the system guarantees, and a diagram that didn't show the real flow (Gemini is called twice: once to pick a tool, once to explain).
+- **Options:** A) fix the overclaims and simplify the diagram. B) keep it.
+- **Chosen:** A. Section 1: "what the public sources we used don't include" (airport finances are public in FAA CATS, Form 5100-127, not used here; added to next steps). Coverage: New England is full for demand pressure, no terminal or gate capacity data. Section 4: 3-part and 4-part scores aren't strictly comparable (why N is shown); P4 can also mean little competition or seasonality. TL;DR and section 5: the code computes every score, rank and number in the data table; the model is told not to calculate and the evals flag it. Section 6: the assumptions section is required by the prompt, not code; checked in S1–S4 and S9, present in every eval run so far (verified in `evals/reports/`). Next steps: merge P2 and P3, or drop P3. Diagram: straight top-to-bottom, two stacked parts, no crossing lines, no evals box.
+- **Why:** "The document must not claim more than the system guarantees, and the diagram should show the real flow."
+
 ## Definitions
 
 - **Long haul:** 3,000+ statute miles, great-circle distance. Cargo and passenger flights shown separately.
