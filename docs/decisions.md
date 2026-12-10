@@ -113,6 +113,27 @@ Each entry: the decision, the options, what was chosen, and why.
 - **Chosen:** A) the score stays demand pressure. Ranking and comparison results carry CY2025 passengers next to every score, and the agent says when a large airport may be a bigger absolute opportunity.
 - **Why:** "The score measures pressure, not size; size is easy to see on its own, so the agent shows passengers next to every score and says when a large airport may be a bigger absolute opportunity."
 
+### 21. Tool list
+- **Options:** A) 4 tools, one per scoring function: `rank_airports`, `get_airport_score`, `compare_airports`, `long_haul_share`. B) 2 broad tools: `analyze_airports` and `long_haul_share`.
+- **Chosen:** A) 4 tools (`airport/tools.py`).
+- **Why:** "Each tool matches one scoring function and one question type, so it's easy to explain and to check in evals."
+
+### 22. Chat models
+- **Options:** A) `gemini-3.5-flash` first, then `gemini-3.6-flash`, then `gemini-3.5-flash-lite`. B) medipoint's order, `gemini-3.5-flash-lite` first.
+- **Chosen:** A) Flash first, Flash-Lite as the last fallback (`airport/llm.py` `MODELS`).
+- **Why:** "This agent explains analysis rather than booking appointments, so reasoning quality matters more than speed; Lite stays as the last fallback."
+- **Note:** the list price of `gemini-3.5-flash` could not be confirmed on Google's pricing page on 2026-12-10, so it is left unpriced in `logs.py` (the summary says so) rather than guessed.
+
+### 23. Place names outside the fixed list
+- **Options:** A) the model maps a city with one obvious airport to its code (Anchorage → ANC); an ambiguous city goes to the code, which returns suggestions; the answer names the airport the tool returned. B) the model always passes the text as typed; the code resolves or suggests, and the model calls again.
+- **Chosen:** A). The fixed list of R5 ("LA", "Santa Ana") stays in code.
+- **Why:** "A wrong mapping is visible in the answer (the tool returns the airport's full name) and harmless, so one step is worth more than strictness."
+
+### 24. Answer shape
+- **Options:** A) fixed sections: direct answer → table → Why → Assumptions and limits → "General knowledge, not from our data" (only if used). B) free prose with the rules only.
+- **Chosen:** A) fixed sections (in the system prompt, `airport/agent.py`).
+- **Why:** "A fixed shape guarantees that assumptions and general knowledge are always stated, as the assignment requires."
+
 ## Definitions
 
 - **Long haul:** 3,000+ statute miles, great-circle distance. Cargo and passenger flights shown separately.

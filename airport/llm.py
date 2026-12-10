@@ -19,11 +19,13 @@ from google.genai import errors
 load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
-# Fallback order: if one model fails (overloaded, rate limit...), try the next one
+# Fallback order: if one model fails (overloaded, rate limit...), try the next one.
+# Decision 22: this agent explains analysis over many rules, so a Flash model comes first;
+# Flash-Lite (fast, cheap) stays as the last fallback.
 MODELS = [
-    "gemini-3.5-flash-lite",
     "gemini-3.5-flash",
     "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
 ]
 
 # ---------- Retrying the SAME model ----------

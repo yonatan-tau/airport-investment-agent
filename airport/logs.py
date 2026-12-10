@@ -16,8 +16,13 @@ from pathlib import Path
 # USD per 1 million tokens, list price. We run on the FREE tier, so this is
 # "what it WOULD cost", not what we pay. Thinking tokens are billed as output.
 # A model missing from this table is counted, but not priced (the summary says so).
+# Source: Google's Gemini API pricing page (aistudio.google.com/docs/pricing), Standard, paid tier,
+# read 2026-12-10. gemini-3.6-flash: the price "through December 31, 2026" (it doubles on 2027-01-01).
+# gemini-3.5-flash (the primary chat model) could not be confirmed on that page, so it is left
+# UNPRICED rather than guessed: the summary then says how many calls were not priced.
 PRICES_PER_1M_USD = {
     "gemini-3.5-flash-lite": {"input": 0.30, "output": 2.50},
+    "gemini-3.6-flash": {"input": 0.75, "output": 3.75},
 }
 CHATS_PER_DAY = 200   # placeholder volume for cost estimates: a team of analysts, not the public
 
@@ -75,9 +80,12 @@ class ChatLog:
             "priced_calls": priced,
         }
 
-    def write_summary(self):
-        """Log the summary event and return it as printable text."""
+    def write_summary(self, wall_seconds=None):
+        """Log the summary event and return it as printable text.
+        wall_seconds: the whole chat's clock time, if the caller measured it (model time is part of it)."""
         s = self.summary()
+        if wall_seconds is not None:
+            s["wall_seconds"] = round(wall_seconds, 1)
         self.event("summary", **s)
         lines = [
             f"[POD] chat summary ({self.path})",
@@ -87,6 +95,8 @@ class ChatLog:
             f"   ESTIMATED cost (list price; we run on the free tier): ${s['estimated_cost_usd']:.5f} "
             f"per this chat, ~${s['estimated_cost_usd'] * CHATS_PER_DAY:.2f}/day at {CHATS_PER_DAY:,} chats",
         ]
+        if wall_seconds is not None:
+            lines.insert(1, f"   chat time: {s['wall_seconds']:.1f}s (including the analyst's typing)")
         if s["priced_calls"] < s["model_calls"]:
             lines.append(f"   (cost covers {s['priced_calls']} of {s['model_calls']} calls: "
                          "no price for the other models)")
