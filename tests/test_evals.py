@@ -175,6 +175,54 @@ def test_order():
     assert not run(check, record(turn("q", "HVN first.\n| BTV | 69.4 |\n| HVN | 71.7 |", ("rank_airports", {}, RANKING))))
 
 
+# Fix #2: the leaked working notes, word for word from the real replies (eval run 2026-12-10 S5/S6 turn 2,
+# eval run 2026-12-10 after fix 1 all S6 turn 2). Each one alone must be caught.
+LEAKED = [
+    "Let's carefully check the required format for follow-ups and all rules:",
+    "Let's check the numbers for BDL:",
+    "Let's write down the response following all constraints:",
+    "MD output check for answer structure:",
+    "Let's double check numbers from tool result for HVN:",
+    "Let's carefully verify rules:",
+    "Let's write the response cleanly.Tweed New Haven Airport (HVN) ranks first in New England",
+    "Let's carefully construct the answer following all rules.",
+    "Rules to keep in mind:",
+    "Direct answer draft:",
+    "Key Table: (tool output will insert it right here).",
+    "Let's double-check all numbers against tool results:",
+    "Everything matches the tool output exactly. Ready to output response.Tweed New Haven Airport (HVN) ranks",
+    "I need to check the tool result first.",
+    "I will now write the answer.",
+]
+
+CLEAN = [
+    "Bradley International Airport (BDL) ranks **7th in New England** and **156th nationally**.",
+    "BOS handles 21.1M passengers (e.g. far more than HVN); U.S. data from BTS, i.e. the T-100 tables.",
+    "If you want, we can compare them next. Let's compare BOS and BDL side by side when you're ready.",
+    "- **P2 Load Factor (80.0%, 66.1st percentile):** Maintains a moderate-to-high load factor.",
+]
+
+
+def test_no_working_notes_catches_every_real_leak():
+    for sentence in LEAKED:
+        assert not run({"type": "no_working_notes"}, record(turn("q", sentence))), sentence
+
+
+def test_no_working_notes_passes_clean_answers():
+    for sentence in CLEAN:
+        assert run({"type": "no_working_notes"}, record(turn("q", sentence))), sentence
+    for path in sorted((ROOT / "transcripts").glob("*.md")):
+        for answer in _answers(path.relative_to(ROOT)):
+            assert run({"type": "no_working_notes"}, record(turn("q", answer))), path.name
+
+
+def test_no_working_notes_respects_turn_and_code_messages():
+    rec = record(turn("q1", "Let's carefully verify rules:"), turn("q2", "HVN ranks first."))
+    assert not run({"type": "no_working_notes"}, rec)
+    assert run({"type": "no_working_notes", "turn": 2}, rec)
+    assert run({"type": "no_working_notes"}, record(turn("q", "I need to stop here.", by="code")))
+
+
 def test_no_invented_numbers_uses_the_chat_so_far():
     """Turn 2 may reuse turn 1's results (S6), but turn 1 can't use turn 2's."""
     rec = record(turn("q1", "HVN 71.7", ("rank_airports", {}, RANKING)),

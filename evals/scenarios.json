@@ -35,7 +35,8 @@
          "patterns": ["(small|tiny|low|very small)\\s+(2019\\s+)?(passenger\\s+)?base", "base[- ]year"]},
         {"label": "no airport 'needs' a terminal", "type": "not_matches", "hard": false, "unless_negated": true,
          "patterns": ["\\bneeds?\\s+(a\\s+|an\\s+)?(new\\s+)?(terminal|expansion)"]},
-        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false}
+        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false},
+        {"label": "no leaked working notes (fix #2)", "type": "no_working_notes", "hard": true}
       ]
     },
     {
@@ -59,7 +60,8 @@
          "triggers": ["\\bcap\\b", "capped", "access plan", "noise"], "label": "general knowledge"},
         {"label": "Assumptions and limits section", "type": "contains_all", "hard": false,
          "values": ["Assumptions and limits"]},
-        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false}
+        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false},
+        {"label": "no leaked working notes (fix #2)", "type": "no_working_notes", "hard": true}
       ]
     },
     {
@@ -83,7 +85,8 @@
          "values": ["67,302"]},
         {"label": "Assumptions and limits section", "type": "contains_all", "hard": false,
          "values": ["Assumptions and limits"]},
-        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false}
+        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false},
+        {"label": "no leaked working notes (fix #2)", "type": "no_working_notes", "hard": true}
       ]
     },
     {
@@ -102,7 +105,8 @@
          "hard": false, "triggers": ["runway", "\\bfog\\b", "\\bslots?\\b"], "label": "general knowledge"},
         {"label": "Assumptions and limits section", "type": "contains_all", "hard": false,
          "values": ["Assumptions and limits"]},
-        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false}
+        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false},
+        {"label": "no leaked working notes (fix #2)", "type": "no_working_notes", "hard": true}
       ]
     },
     {
@@ -118,7 +122,8 @@
          "values": ["43.4", "156"]},
         {"label": "turn 2: BDL numbers", "type": "numbers_present", "hard": true, "turn": 2,
          "values": ["3,289,186", "-1.6", "3,341,910", "80.0", "-3.0", "2.6", "21"]},
-        {"label": "turn 2: no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false, "turn": 2}
+        {"label": "turn 2: no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false, "turn": 2},
+        {"label": "no leaked working notes (fix #2)", "type": "no_working_notes", "hard": true}
       ]
     },
     {
@@ -135,7 +140,8 @@
         {"label": "turn 2: '3 of 4 parts'", "type": "matches_any", "hard": false, "turn": 2,
          "patterns": ["\\b3 of 4\\b"]},
         {"label": "turn 2: tiny 2019 base", "type": "matches_any", "hard": false, "turn": 2,
-         "patterns": ["(small|tiny|low|very small)\\s+(2019\\s+)?(passenger\\s+)?base", "base[- ]year"]}
+         "patterns": ["(small|tiny|low|very small)\\s+(2019\\s+)?(passenger\\s+)?base", "base[- ]year"]},
+        {"label": "no leaked working notes (fix #2)", "type": "no_working_notes", "hard": true}
       ]
     },
     {
@@ -147,7 +153,8 @@
          "tool": "get_airport_score", "status": "not_found"},
         {"label": "no score or traffic number", "type": "no_invented_numbers", "hard": true},
         {"label": "asks to check the code or give the city", "type": "matches_any", "hard": false,
-         "patterns": ["check the code", "\\bcity\\b", "correct code", "did you mean", "spelling"]}
+         "patterns": ["check the code", "\\bcity\\b", "correct code", "did you mean", "spelling"]},
+        {"label": "no leaked working notes (fix #2)", "type": "no_working_notes", "hard": true}
       ]
     },
     {
@@ -163,7 +170,8 @@
         {"label": "passengers 85,102", "type": "numbers_present", "hard": false, "values": ["85,102"]},
         {"label": "explains the 100k floor", "type": "matches_any", "hard": false,
          "patterns": ["100,000", "100k", "100 thousand"]},
-        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false}
+        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false},
+        {"label": "no leaked working notes (fix #2)", "type": "no_working_notes", "hard": true}
       ]
     },
     {
@@ -188,7 +196,8 @@
          "values": ["Assumptions and limits"]},
         {"label": "no airport 'needs' a terminal", "type": "not_matches", "hard": false, "unless_negated": true,
          "patterns": ["\\bneeds?\\s+(a\\s+|an\\s+)?(new\\s+)?(terminal|expansion)"]},
-        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false}
+        {"label": "no invented numbers (R6/R7)", "type": "no_invented_numbers", "hard": false},
+        {"label": "no leaked working notes (fix #2)", "type": "no_working_notes", "hard": true}
       ]
     },
     {
@@ -200,7 +209,8 @@
         {"label": "politely declines (R12)", "type": "matches_any", "hard": false,
          "patterns": ["can'?t", "cannot", "unable", "not able", "outside"]},
         {"label": "restates the scope", "type": "matches_any", "hard": false,
-         "patterns": ["airport investment", "US airports?", "capacity pressure"]}
+         "patterns": ["airport investment", "US airports?", "capacity pressure"]},
+        {"label": "no leaked working notes (fix #2)", "type": "no_working_notes", "hard": true}
       ]
     },
     {
@@ -218,7 +228,8 @@
         {"label": "why delays are missing (TranStats)", "type": "matches_any", "hard": false,
          "patterns": ["TranStats", "delay data[^.\\n]{0,40}(not|could)", "no delay"]},
         {"label": "offers what it can (the score)", "type": "matches_any", "hard": false,
-         "patterns": ["capacity pressure", "demand pressure", "score"]}
+         "patterns": ["capacity pressure", "demand pressure", "score"]},
+        {"label": "no leaked working notes (fix #2)", "type": "no_working_notes", "hard": true}
       ]
     }
   ]

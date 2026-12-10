@@ -128,6 +128,38 @@ def model_turn(response):
     return response.candidates[0].content
 
 
+def answer_text(response):
+    """The answer to show, and how many characters were dropped (decision 30, fix #2).
+    When the model skips its internal thinking, it sometimes writes its working notes ("Let's carefully
+    check the rules...") as a FIRST text part, then the real answer as a second one; response.text would
+    glue them together. So: keep only the LAST non-thought text part. One part (the usual case): as is.
+    Fake responses without candidates (unit tests): response.text, nothing dropped."""
+    try:
+        parts = response.candidates[0].content.parts or []
+    except (AttributeError, IndexError, TypeError):
+        return response.text, 0
+    texts = [p.text for p in parts if isinstance(p.text, str) and p.text.strip() and not p.thought]
+    if len(texts) <= 1:
+        return response.text, 0
+    return texts[-1], sum(len(t) for t in texts[:-1])
+
+
+def describe_parts(response):
+    """The layout of a response's parts, for the log only (fix #2 diagnosis): is the text one part or
+    several, and is any part marked as a thought? response.text joins the non-thought text parts with
+    no separator, so the reply alone can't show this. Never raises (fake responses have no candidates)."""
+    try:
+        parts = response.candidates[0].content.parts or []
+    except (AttributeError, IndexError, TypeError):
+        return []
+    return [{"thought": bool(getattr(p, "thought", None)),
+             "signature": getattr(p, "thought_signature", None) is not None,
+             "function_call": getattr(p, "function_call", None) is not None,
+             "chars": len(p.text) if isinstance(getattr(p, "text", None), str) else 0,
+             "start": (p.text[:60] if isinstance(getattr(p, "text", None), str) else "")}
+            for p in parts]
+
+
 def tool_results(results):
     """Tool results sent back to the model. results = list of (tool_name, result_dict)."""
     parts = [types.Part.from_function_response(name=name, response=result)

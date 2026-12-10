@@ -27,7 +27,8 @@ def user_turn(history, text, log=None, models=None, retry_waits=()):
     log_event(log, "user_message", text=text)
 
     turn = run_agent_turn(history, log, models=models, retry_waits=retry_waits)
-    answer = turn.response.text if turn.response is not None else None
+    # Decision 30: if the model's working notes came as an earlier text part, they are dropped here
+    answer, dropped = llm.answer_text(turn.response) if turn.response is not None else (None, 0)
 
     if not answer:
         if turn.error == "model":
@@ -46,7 +47,8 @@ def user_turn(history, text, log=None, models=None, retry_waits=()):
     # The history gets the full reply, table included: on a follow-up the model sees what the analyst saw
     history.append(llm.model_message(answer))
     print(f"Agent: {answer}\n")
-    log_event(log, "agent_message", text=answer, by="model", key_tables=len(turn.key_tables))
+    log_event(log, "agent_message", text=answer, by="model", key_tables=len(turn.key_tables),
+              dropped_notes_chars=dropped)
     return {"reply": answer, "ok": True, "tool_calls": turn.tool_calls}
 
 

@@ -84,3 +84,61 @@ def test_all_models_overloaded_gives_the_busy_message(fake):
 ])
 def test_other_failures_give_the_generic_message(failures):
     assert llm.failure_message(failures) == llm.ERROR_MESSAGE
+
+
+# ---------- describe_parts (fix #2 diagnosis, log only) ----------
+
+def test_describe_parts_shows_each_part():
+    from types import SimpleNamespace
+    from google.genai import types
+    parts = [types.Part(text="Let's write the response cleanly.", thought_signature=b"x"),
+             types.Part(text="HVN ranks first."),
+             types.Part(text="hidden", thought=True)]
+    response = SimpleNamespace(candidates=[SimpleNamespace(content=types.Content(role="model", parts=parts))])
+    described = llm.describe_parts(response)
+    assert [d["chars"] for d in described] == [33, 16, 6]
+    assert [d["thought"] for d in described] == [False, False, True]
+    assert [d["signature"] for d in described] == [True, False, False]
+    assert described[1]["start"] == "HVN ranks first."
+
+
+def test_describe_parts_never_raises():
+    from types import SimpleNamespace
+    assert llm.describe_parts(SimpleNamespace(candidates=None)) == []
+    assert llm.describe_parts(SimpleNamespace(candidates=[])) == []
+    assert llm.describe_parts(None) == []
+
+
+# ---------- answer_text (decision 30, fix #2) ----------
+
+def _response(*parts):
+    from google.genai import types
+    return types.GenerateContentResponse(
+        candidates=[types.Candidate(content=types.Content(role="model", parts=list(parts)))])
+
+
+def test_answer_text_one_part_is_kept_as_is():
+    from google.genai import types
+    assert llm.answer_text(_response(types.Part(text="HVN ranks first."))) == ("HVN ranks first.", 0)
+
+
+def test_answer_text_keeps_the_last_part_only():
+    """As in 'eval run 2026-12-10 before fix 2': notes first, then the answer."""
+    from google.genai import types
+    notes = "Let's review the required sections and formatting rules:\n\n1. Direct answer"
+    r = _response(types.Part(text=notes), types.Part(text="Tweed New Haven Airport (HVN) ranks first."))
+    assert r.text.startswith("Let's review")                  # what the reply showed before the fix
+    assert llm.answer_text(r) == ("Tweed New Haven Airport (HVN) ranks first.", len(notes))
+
+
+def test_answer_text_ignores_thoughts_and_empty_parts():
+    from google.genai import types
+    r = _response(types.Part(text="hidden thinking", thought=True), types.Part(text="Answer."),
+                  types.Part(text="  "))
+    # one real text part: response.text as before the fix (thought skipped, the blank part harmless)
+    assert llm.answer_text(r) == ("Answer.  ", 0)
+
+
+def test_answer_text_without_candidates_uses_text():
+    from types import SimpleNamespace
+    assert llm.answer_text(SimpleNamespace(text="BDL scores 43.4.", candidates=None)) == ("BDL scores 43.4.", 0)

@@ -127,7 +127,8 @@ def run_agent_turn(history, log=None, models=None, retry_waits=()):
                   input_tokens=getattr(usage, "prompt_token_count", None) or 0,
                   output_tokens=getattr(usage, "candidates_token_count", None) or 0,
                   thinking_tokens=getattr(usage, "thoughts_token_count", None) or 0,
-                  tool_calls=[call.name for call in calls])
+                  tool_calls=[call.name for call in calls],
+                  parts=llm.describe_parts(response))   # fix #2 diagnosis: one text part or several?
 
         # No tool requested = the model is ready to answer. The loop ends here.
         if not calls:

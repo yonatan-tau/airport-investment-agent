@@ -169,6 +169,35 @@ def not_matches(check, record):
     return not found, f"found: {found or 'none'}"
 
 
+# Fix #2 (decision 29): the model's own working notes shown to the analyst. Each pattern was seen in a real
+# reply (eval run 2026-12-10 S5/S6, after fix 1 all S6). They are anchored to the start of a line, or are
+# phrases no real answer uses, so "Let's compare BOS and BDL" in a normal answer is not flagged.
+NOTES_PATTERNS = [
+    r"^\s*Let's (carefully|double[- ]check|write|check|verify|construct)\b",
+    r"\bI need to\b",
+    r"\bI will now\b",
+    r"tool output will insert",
+    r"\bReady to output\b",
+    r"^\s*Rules to keep in mind\b",
+    r"^\s*(Direct answer|MD output)\s+(draft|check)\b",
+    r"\bEverything matches the tool output\b",
+    # A sentence glued to the next one with no space: response.text joins text parts with nothing
+    # in between ("Let's write the response cleanly.Tweed New Haven ...")
+    r"[a-z]\.[A-Z][a-z]+ [A-Z]",
+]
+
+
+def no_working_notes(check, record):
+    """No planning, drafts or self-checks of the model in the answer (fix #2, decision 29)."""
+    found = []
+    for index, turn in enumerate(record["turns"], 1):
+        if ("turn" in check and index != check["turn"]) or turn["by"] != "model":
+            continue
+        found += [f"turn {index}: '{m.group().strip()}'" for p in NOTES_PATTERNS
+                  for m in re.finditer(p, turn["reply"], re.MULTILINE)]   # case matters: "y.T" glue
+    return not found, f"found: {'; '.join(found) or 'none'}"
+
+
 def labelled_if_mentioned(check, record):
     """R9: if the answer mentions something that is general knowledge (e.g. SNA's cap, SFO's fog),
     it must carry the label. Passes when nothing is mentioned."""
@@ -223,6 +252,7 @@ CHECKS = {
     "not_matches": not_matches,
     "labelled_if_mentioned": labelled_if_mentioned,
     "order": order,
+    "no_working_notes": no_working_notes,
 }
 
 

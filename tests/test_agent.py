@@ -52,6 +52,22 @@ def test_tool_then_answer(fake_model, tmp_path):
     assert sum('"event": "model_call"' in e for e in events) == 2
 
 
+def test_working_notes_part_is_dropped(fake_model, tmp_path):
+    """Decision 30 (fix #2): notes as a first text part, the answer as a second one, as in
+    'eval run 2026-12-10 before fix 2'. Only the answer is shown, logged and kept in the history."""
+    from google.genai import types
+    notes = "Let's double-check all rules for the answer shape:\n1. Direct answer."
+    content = types.Content(role="model", parts=[types.Part(text=notes), types.Part(text="BDL scores 43.4.")])
+    two_parts = types.GenerateContentResponse(candidates=[types.Candidate(content=content)])
+    fake_model((two_parts, "m1", []))
+    log = logs.ChatLog(tmp_path)
+    history = []
+    out = chat.user_turn(history, "and BDL?", log)
+    assert out["reply"] == "BDL scores 43.4."
+    assert history[-1].parts[0].text == "BDL scores 43.4."
+    assert f'"dropped_notes_chars": {len(notes)}' in log.path.read_text(encoding="utf-8")
+
+
 def test_loop_stops_at_max_steps(fake_model):
     fake_model(*[(asks_for("get_airport_score", airport="BOS"), "m1", [])] * agent.MAX_STEPS)
     history = []
