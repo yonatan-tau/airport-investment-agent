@@ -50,6 +50,7 @@ Each entry: the decision, the options, what was chosen, and why.
 - **Options:** A) all airports above a passenger floor. B) a fixed list (large and medium hubs).
 - **Chosen:** A) airports with **at least 100k passengers in CY2025** (from r495). (Was "latest 12 months"; changed by decision 9.)
 - **Why:** without a floor, tiny airports lead the ranking (HVN +1,410% from a tiny 2019 base).
+- **Note (2026-12-10):** with CY2025, HVN has 737,818 passengers, so it is **above** the floor. It stays in scope as an outlier; percentile ranks (decision 13) keep it from distorting the score. PSM (85,102) is a below-floor example.
 
 ### 9. Time window
 - **Options:** A) calendar 2025 as the current period. B) the latest 12 months (Sep 2025–Aug 2026 in r495).
@@ -70,6 +71,21 @@ Each entry: the decision, the options, what was chosen, and why.
 - **Options:** A) year × US airport × foreign airport × carrier. B) year × airport pair only.
 - **Chosen:** A) keep the carrier.
 - **Why:** "Keeping the carrier is the only way to split cargo from passenger flights, which our long-haul definition requires."
+
+### 13. Score scale
+- **Options:** A) percentile rank of each part among in-scope airports. B) min-max rescaling, with capping at the 5th/95th percentiles.
+- **Chosen:** A) percentile rank (0–100) among the in-scope airports that have the part. See docs/spec.md.
+- **Why:** "Outliers like ILG and HVN can't distort the score, and it's easy to explain: where an airport stands relative to the others."
+
+### 14. Missing parts
+- **Options:** A) average of the available parts, flagged. B) a missing part counts as a neutral 50th percentile.
+- **Chosen:** A) the average of the available parts, always shown as "based on N of 4 parts". The fare part needs at least 5 fare markets in 2025.
+- **Why:** "Neutral 50 would hide missing data; showing N of 4 states the uncertainty."
+
+### 15. Ranking scope
+- **Options:** A) national percentiles, then filter by region (national and regional rank shown). B) re-rank within the region asked about.
+- **Chosen:** A) national, then filter by region.
+- **Why:** "An airport keeps the same score whatever the question, so answers stay consistent."
 
 ## Definitions
 

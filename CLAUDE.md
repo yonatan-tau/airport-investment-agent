@@ -14,7 +14,7 @@ Built by hand with **no agent frameworks**, so every part can be explained in th
 don't introduce LangChain/ADK/etc.; prefer plain, readable Python with explanatory comments.
 Reference projects (read-only; never modify them): ..\medipoint-agent and ..\selent-support-agent.
 
-Current state: project setup done. Data check finished (docs/data_check.md, scripts in `scripts/`, downloads in `data/raw/`, gitignored). All decisions recorded (docs/decisions.md). `airport/llm.py` and `airport/logs.py` adapted from medipoint, with tests. Data snapshot built (`scripts/fetch_data.py`, fetched 2026-12-10, committed in `data/`) with its loader `airport/data.py` and tests. Not built yet: scoring, tools, agent loop, CLI, evals, README, DESIGN.md.
+Current state: project setup done. Data check finished (docs/data_check.md, scripts in `scripts/`, downloads in `data/raw/`, gitignored). All decisions recorded (docs/decisions.md). `airport/llm.py` and `airport/logs.py` adapted from medipoint, with tests. Data snapshot built (`scripts/fetch_data.py`, fetched 2026-12-10, committed in `data/`) with its loader `airport/data.py` and tests. Scoring spec (`docs/spec.md`) and 11 test scenarios (`docs/scenarios.md`) written before the code. Not built yet: scoring, tools, agent loop, CLI, evals, README, DESIGN.md.
 
 ## Working rules
 
